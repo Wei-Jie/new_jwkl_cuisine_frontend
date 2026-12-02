@@ -476,7 +476,33 @@ export default function CommunityView() {
         }
     };
 
-    // 7. 將內文中的 Markdown 格式圖片 ![alt](url) 解析並渲染成 img 標籤元件
+    // 7. 將純文字中的網址轉為可點擊超連結，並解析 Markdown 格式圖片 ![alt](url)
+    const linkifyText = (str, keyPrefix) => {
+        const urlRegex = /(https?:\/\/[^\s<>"')]+)/g;
+        const segments = str.split(urlRegex);
+        return segments.map((seg, i) => {
+            if (/^https?:\/\//.test(seg)) {
+                return (
+                    <a
+                        key={`${keyPrefix}-lnk-${i}`}
+                        href={seg}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                            color: 'var(--color-primary)',
+                            textDecoration: 'underline',
+                            wordBreak: 'break-all',
+                            fontWeight: 600
+                        }}
+                    >
+                        {seg}
+                    </a>
+                );
+            }
+            return seg;
+        });
+    };
+
     const renderContentWithImages = (text) => {
         if (!text) return '';
         const regex = /!\[(.*?)\]\((.*?)\)/g;
@@ -514,12 +540,12 @@ export default function CommunityView() {
         }
         
         if (parts.length === 0) {
-            return text;
+            return <span style={{ whiteSpace: 'pre-wrap' }}>{linkifyText(text, 'plain')}</span>;
         }
         
         return parts.map((part, index) => {
             if (typeof part === 'string') {
-                return <span key={index} style={{ whiteSpace: 'pre-wrap' }}>{part}</span>;
+                return <span key={index} style={{ whiteSpace: 'pre-wrap' }}>{linkifyText(part, `p-${index}`)}</span>;
             }
             return part;
         });
