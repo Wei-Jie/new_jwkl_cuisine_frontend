@@ -3,40 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jeff Wang (王韋傑)｜Senior Systems Engineer &amp; AI Architect</title>
+  <title>店小二的手札｜王韋傑 Jeff Wang · 小灶私廚幕後工程師</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #070b14;
-      --bg-card: rgba(17, 24, 39, 0.72);
-      --border: rgba(148, 163, 184, 0.16);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent2: #a855f7;
-      --gold: #fbbf24;
-      --green: #34d399;
-    }
-    body.light {
-      --bg: #f8fafc;
-      --bg-card: rgba(255, 255, 255, 0.9);
-      --border: rgba(15, 23, 42, 0.12);
-      --text: #0f172a;
-      --muted: #475569;
-      --accent: #0284c7;
-      --accent2: #7c3aed;
+      --bg: #fcfbf7;
+      --surface: #ffffff;
+      --border: #e7e5e4;
+      --primary: #d97706;
+      --primary-hover: #b45309;
+      --primary-light: #fef3c7;
+      --text: #1c1917;
+      --text-sec: #57534e;
+      --muted: #78716c;
+      --shadow-sm: 0 2px 8px rgba(41, 37, 36, 0.05);
+      --shadow: 0 8px 28px rgba(180, 83, 9, 0.08);
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(217, 119, 6, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
       color: var(--text);
-      line-height: 1.65;
+      line-height: 1.7;
       overflow-x: hidden;
-      transition: background 0.3s ease, color 0.3s ease;
     }
-    #bgCanvas {
+    #emberCanvas {
       position: fixed;
       inset: 0;
       z-index: 0;
@@ -46,8 +42,8 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      backdrop-filter: blur(14px);
-      background: rgba(7, 11, 20, 0.75);
+      background: rgba(252, 251, 247, 0.9);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 12px 20px;
       display: flex;
@@ -56,101 +52,160 @@
       flex-wrap: wrap;
       gap: 10px;
     }
-    body.light .nav { background: rgba(248, 250, 252, 0.85); }
     .brand {
       font-weight: 800;
       font-size: 1.05rem;
-      letter-spacing: 0.5px;
+      color: var(--primary-hover);
       display: flex;
       align-items: center;
       gap: 8px;
     }
-    .brand span.badge {
-      font-size: 0.72rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
-      color: #fff;
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
     }
-    .nav-links { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     .nav-links a, .btn {
-      color: var(--text);
       text-decoration: none;
-      font-size: 0.85rem;
-      padding: 6px 12px;
-      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-sec);
+      background: var(--surface);
       border: 1px solid var(--border);
-      background: var(--bg-card);
+      padding: 6px 13px;
+      border-radius: 999px;
       cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.2s ease;
+      transition: all 0.2s ease;
     }
-    .nav-links a:hover, .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .nav-links a:hover, .btn:hover {
+      border-color: var(--primary);
+      color: var(--primary-hover);
+      background: var(--primary-light);
+      transform: translateY(-1px);
+    }
+    .btn-warm {
+      background: var(--primary);
+      color: #fff !important;
+      border-color: var(--primary) !important;
+    }
+    .btn-warm:hover {
+      background: var(--primary-hover) !important;
+    }
     .container {
       position: relative;
       z-index: 1;
-      max-width: 1060px;
+      max-width: 980px;
       margin: 0 auto;
-      padding: 24px 18px 80px;
+      padding: 28px 18px 80px;
     }
-    .hero {
-      padding: 46px 16px 34px;
-      text-align: center;
+    /* Hero 暖心手札橫幅 */
+    .hero-banner {
+      background: linear-gradient(135deg, #fef3c7 0%, #fffbeb 55%, #ffffff 100%);
+      border: 1px solid #fde68a;
+      border-radius: 22px;
+      padding: 32px 28px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 28px;
+      align-items: center;
+      margin-bottom: 30px;
     }
-    .terminal-pill {
+    @media (max-width: 720px) {
+      .hero-banner {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 24px 18px;
+      }
+    }
+    .portrait-wrap {
+      position: relative;
+      width: 220px;
+      margin: 0 auto;
+    }
+    .portrait-tape {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-3deg);
+      width: 82px;
+      height: 22px;
+      background: rgba(251, 191, 36, 0.55);
+      border-radius: 3px;
+      z-index: 2;
+    }
+    .portrait-img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 5px solid #ffffff;
+      box-shadow: 0 10px 24px rgba(120, 53, 15, 0.14);
+      animation: gentleFloat 4.5s ease-in-out infinite;
+    }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .tag-pill {
       display: inline-block;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.84rem;
-      color: var(--green);
-      background: rgba(52, 211, 153, 0.1);
-      border: 1px solid rgba(52, 211, 153, 0.35);
-      padding: 5px 14px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: var(--primary-hover);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 12px;
       border-radius: 999px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
-    .hero h1 {
-      font-size: clamp(2rem, 5vw, 3.2rem);
-      margin: 0 0 10px;
-      background: linear-gradient(120deg, #ffffff 10%, var(--accent) 55%, var(--accent2) 95%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      line-height: 1.2;
+    .hero-title {
+      margin: 0 0 8px;
+      font-size: clamp(1.75rem, 3.8vw, 2.35rem);
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
     }
-    body.light .hero h1 {
-      background: linear-gradient(120deg, #0f172a 10%, #0284c7 55%, #7c3aed 95%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .hero p {
-      max-width: 720px;
-      margin: 0 auto 22px;
-      color: var(--muted);
-      font-size: 1.02rem;
+    .hero-sub {
+      margin: 0 0 14px;
+      color: var(--text-sec);
+      font-size: 0.98rem;
     }
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
       gap: 12px;
-      margin: 26px 0 42px;
+      margin-bottom: 34px;
     }
     .kpi-card {
-      background: var(--bg-card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px 14px;
+      padding: 16px 12px;
       text-align: center;
-      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+      border-color: #fcd34d;
     }
     .kpi-val {
-      font-size: 1.75rem;
+      font-size: 1.55rem;
       font-weight: 800;
-      color: var(--accent);
-      font-family: ui-monospace, monospace;
+      color: var(--primary);
     }
-    .kpi-label { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    .kpi-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
     .sec-title {
-      font-size: 1.38rem;
+      font-size: 1.28rem;
       font-weight: 800;
-      margin: 38px 0 16px;
+      color: var(--primary-hover);
+      margin: 34px 0 14px;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -159,7 +214,7 @@
       content: "";
       flex: 1;
       height: 1px;
-      background: var(--border);
+      background: #e7e5e4;
     }
     .tabs {
       display: flex;
@@ -171,123 +226,139 @@
       padding: 7px 14px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--muted);
+      background: var(--surface);
+      color: var(--text-sec);
       font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.2s ease;
     }
+    .tab-btn:hover { border-color: var(--primary); }
     .tab-btn.active {
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
-      color: #fff;
-      border-color: transparent;
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.22);
     }
-    .exp-panel {
-      background: var(--bg-card);
+    .warm-card {
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 20px;
-      backdrop-filter: blur(12px);
-      animation: fadeUp 0.28s ease;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+      animation: fadeWarm 0.25s ease;
     }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    .exp-list { margin: 0; padding-left: 18px; }
-    .exp-list li { margin-bottom: 10px; }
-    .exp-list strong { color: var(--accent); }
+    @keyframes fadeWarm {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .exp-list { margin: 0; padding-left: 20px; }
+    .exp-list li { margin-bottom: 10px; color: var(--text); }
+    .exp-list strong { color: var(--primary-hover); }
     .projects-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
       gap: 16px;
     }
-    .tilt-card {
-      position: relative;
-      background: var(--bg-card);
+    .craft-card {
+      background: var(--surface);
       border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
       border-radius: 16px;
-      padding: 20px;
-      backdrop-filter: blur(12px);
-      transition: transform 0.18s ease, border-color 0.2s ease;
-      overflow: hidden;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .tilt-card:hover { border-color: var(--accent); }
-    .tilt-card h3 { margin: 0 0 6px; font-size: 1.08rem; }
-    .tech-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .craft-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+    .craft-card h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--text); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
     .chip {
-      font-size: 0.74rem;
-      padding: 3px 9px;
-      border-radius: 6px;
-      background: rgba(56, 189, 248, 0.12);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 0.75rem;
       font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary-hover);
     }
     .skills-wrap {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
       gap: 12px;
     }
     .skill-box {
-      background: var(--bg-card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
     }
-    .skill-box h4 { margin: 0 0 8px; color: var(--gold); font-size: 0.94rem; }
-    .reveal { opacity: 0; transform: translateY(18px); transition: all 0.55s ease; }
-    .reveal.show { opacity: 1; transform: translateY(0); }
-    .bio-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
+    .skill-box h4 { margin: 0 0 6px; color: var(--primary-hover); font-size: 0.94rem; }
+    .bio-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 5px solid var(--primary);
       border-radius: 14px;
-      padding: 18px 20px;
+      padding: 18px 22px;
+      color: var(--text);
     }
+    .reveal { opacity: 0; transform: translateY(14px); transition: all 0.55s ease; }
+    .reveal.show { opacity: 1; transform: translateY(0); }
     @media print {
-      .nav, #bgCanvas, .tabs { display: none !important; }
-      body { background: #fff !important; color: #111 !important; }
+      .nav, #emberCanvas, .tabs { display: none !important; }
+      body { background: #fff !important; }
     }
   </style>
 </head>
 <body>
-  <canvas id="bgCanvas"></canvas>
+  <canvas id="emberCanvas"></canvas>
 
   <nav class="nav">
-    <div class="brand">
-      ⚡ Jeff Wang 王韋傑 <span class="badge">12+ Yrs · AI &amp; Systems</span>
-    </div>
+    <div class="brand">🏮 小灶私廚｜店小二的手札</div>
     <div class="nav-links">
-      <a href="#experience">核心資歷</a>
-      <a href="#projects">Side Projects</a>
-      <a href="#skills">技術棧</a>
-      <a href="#bio">關於我</a>
-      <button class="btn" onclick="toggleTheme()">🌗 主題</button>
-      <button class="btn" onclick="window.print()">🖨️ 存PDF</button>
-      <a class="btn" href="/#/stories" style="border-color:rgba(251,191,36,0.45);color:#fbbf24;">🏮 回小灶動態</a>
+      <a href="#experience">本職功夫</a>
+      <a href="#projects">斜槓作品</a>
+      <a href="#skills">拿手工具</a>
+      <a href="#bio">小二的話</a>
+      <button class="btn" onclick="window.print()">🖨️ 存成 PDF</button>
+      <a class="btn btn-warm" href="/#/stories">← 回灶下動態</a>
     </div>
   </nav>
 
   <main class="container">
-    <section class="hero">
-      <div class="terminal-pill" id="typeTarget">&gt; Initializing Senior Systems &amp; AI Agent Architect...</div>
-      <h1>王韋傑 Jeff Wang</h1>
-      <p>
-        12 年電信零售通路核心系統（POS／進銷存／金流）架構與現代化實戰經驗，兼任處級 CCOE、資安與 Docker 窗口；近年主導 SDD 流程與 AI 協作轉型，業餘亦從 0 到 1 打造雲端全端電商與 Multi-Agent 遙控中樞。
-      </p>
-      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
-        <span class="chip">🎯 希望職稱：資深軟體工程師 / 系統分析師 / 技術主管</span>
-        <span class="chip" style="color:var(--gold);border-color:rgba(251,191,36,0.3);background:rgba(251,191,36,0.1);">🏅 Price Engine 智慧價格計算引擎專利申請中</span>
+    <section class="hero-banner">
+      <div class="portrait-wrap">
+        <div class="portrait-tape"></div>
+        <img
+          src="https://mqejptrtybejyjzxakuq.supabase.co/storage/v1/object/public/cuisine-assets/xiaoer_cover.jpg"
+          alt="小灶私廚斜槓店小二插畫"
+          class="portrait-img"
+        />
+      </div>
+      <div>
+        <span class="tag-pill" id="greetingPill">☕ 歡迎來到小灶的數位後場</span>
+        <h1 class="hero-title">王韋傑 Jeff Wang</h1>
+        <p class="hero-sub">
+          白天在電信業守護全台門市 POS 與進銷存系統 12 年；下班換上圍裙，化身小灶私廚的萬能<strong>「店小二」</strong>——從寫這個官網、接訂單通知、到把每道家常菜的故事端上桌，都是用對家人的心意寫出來的。
+        </p>
+        <div class="chips" style="margin:0;">
+          <span class="chip">🧑‍💻 12+ 年資深系統工程師</span>
+          <span class="chip">☁️ 雲原生 / AI 協作實踐者</span>
+          <span class="chip">🏅 POS 價格引擎專利申請中</span>
+        </div>
       </div>
     </section>
 
     <section class="kpi-grid reveal">
       <div class="kpi-card">
         <div class="kpi-val" data-count="12" data-suffix="+ 年">0</div>
-        <div class="kpi-label">台灣大哥大通路核心系統</div>
+        <div class="kpi-label">門市交易系統開發資歷</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-val" data-count="1620" data-suffix=" 分/月">0</div>
-        <div class="kpi-label">DOA 自動移倉節省工時</div>
+        <div class="kpi-label">DOA 自動化省下工時</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-val">33 → 3</div>
@@ -295,7 +366,7 @@
       </div>
       <div class="kpi-card">
         <div class="kpi-val">30–40%</div>
-        <div class="kpi-label">AI + SDD 開發時間節省</div>
+        <div class="kpi-label">AI + SDD 開發效率提升</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-val" data-count="1500" data-suffix="+ 件">0</div>
@@ -304,147 +375,135 @@
     </section>
 
     <section id="experience" class="reveal">
-      <div class="sec-title">🏢 工作經歷｜台灣大哥大通路服務技術處（2014/08 ～ 迄今）</div>
-      <div class="tabs" id="expTabs">
-        <button class="tab-btn active" onclick="showExpTab(0, this)">☁️ 系統現代化與雲原生</button>
-        <button class="tab-btn" onclick="showExpTab(1, this)">🤖 AI 協作與 SDD 創新</button>
-        <button class="tab-btn" onclick="showExpTab(2, this)">💰 業務價值與營收貢獻</button>
-        <button class="tab-btn" onclick="showExpTab(3, this)">⚙️ 流程自動化與管控</button>
-        <button class="tab-btn" onclick="showExpTab(4, this)">🛡️ 跨部門治理與資安</button>
+      <div class="sec-title">🍲 店小二的五大本職功夫（台灣大哥大｜2014/08 ～ 迄今）</div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showExpTab(0, this)">🧱 老系統翻新熬煮</button>
+        <button class="tab-btn" onclick="showExpTab(1, this)">✨ AI 協作與 SDD</button>
+        <button class="tab-btn" onclick="showExpTab(2, this)">💰 業務營收與 ESG</button>
+        <button class="tab-btn" onclick="showExpTab(3, this)">⚙️ 流程自動化管控</button>
+        <button class="tab-btn" onclick="showExpTab(4, this)">🛡️ 跨部門與資安守門</button>
       </div>
-      <div class="exp-panel" id="expPanel"></div>
+      <div class="warm-card" id="expPanel"></div>
     </section>
 
     <section id="projects" class="reveal">
-      <div class="sec-title">🚀 個人實戰專案（Side Projects）</div>
+      <div class="sec-title">🎨 店小二的三大手作工坊（Side Projects）</div>
       <div class="projects-grid">
-        <div class="tilt-card">
-          <h3>🤖 tg-agent-hub｜AI 雙向遙控與像素實驗室</h3>
-          <div class="tech-chips">
-            <span class="chip">Python</span><span class="chip">SSE 即時串流</span><span class="chip">Webhook</span><span class="chip">Gemini &amp; Whisper</span><span class="chip">HTML5 Canvas</span>
+        <div class="craft-card">
+          <h3>🍱 小灶私廚｜全端手作電商官網</h3>
+          <div class="chips">
+            <span class="chip">React (Vercel)</span><span class="chip">Spring Boot (Cloud Run)</span><span class="chip">Supabase</span><span class="chip">LINE / Email</span>
           </div>
-          <p style="font-size:0.9rem;color:var(--muted);">
-            建置跨專案 Multi-Agent 遙控中樞：支援 Telegram 語音/PDF/短影音離線轉文字派工、4 層樓像素辦公室毫秒級 SSE 監控、多專案 Git 健康週報與 API 煙霧健康儀表板。
+          <p style="font-size:0.9rem;color:var(--text-sec);margin:0 0 10px;">
+            正是您現在逛的這個網站！從 0 到 1 打造前後端分離電商：包含線上訂購、庫存管理、LINE 即時訂單通知，以及後台故事連載進度板與暖黃手繪生圖模板。
+          </p>
+          <a class="btn" href="/" style="display:inline-block;">🛒 逛逛小灶首頁</a>
+        </div>
+
+        <div class="craft-card">
+          <h3>🏠 tg-agent-hub｜AI 雙向遙控與實驗室</h3>
+          <div class="chips">
+            <span class="chip">Python</span><span class="chip">SSE 即時串流</span><span class="chip">Telegram Webhook</span><span class="chip">Whisper / Gemini</span>
+          </div>
+          <p style="font-size:0.9rem;color:var(--text-sec);margin:0;">
+            替自家打造的 Multi-Agent 遙控中樞：支援 Telegram 語音/PDF/短影音離線轉文字收藏景點、4 層樓像素小人即時監控、多專案 Git 健康週報與 API 煙霧告警。
           </p>
         </div>
 
-        <div class="tilt-card">
-          <h3>🍱 小灶私廚｜全端手作電商營運平台（已上線）</h3>
-          <div class="tech-chips">
-            <span class="chip">React (Vercel)</span><span class="chip">Spring Boot (Cloud Run)</span><span class="chip">Supabase</span><span class="chip">LINE / Email 推播</span>
-          </div>
-          <p style="font-size:0.9rem;color:var(--muted);">
-            從 0 到 1 獨立建置前後端分離全端電商：涵蓋商品下訂、庫存訂單管理、LINE/Email 即時通知，並於後台打造連載故事進度條與固定風格 AI 生圖工作流。
-          </p>
-          <a class="btn" href="https://new-jwkl-cuisine-frontend.vercel.app" target="_blank" style="display:inline-block;margin-top:6px;">🌐 前往線上網站 ↗</a>
-        </div>
-
-        <div class="tilt-card">
-          <h3>📸 picOrganize｜智慧影像篩選與跨平台發佈</h3>
-          <div class="tech-chips">
+        <div class="craft-card">
+          <h3>📸 picOrganize｜智慧影像篩選工作台</h3>
+          <div class="chips">
             <span class="chip">Python</span><span class="chip">FastAPI</span><span class="chip">Pillow</span><span class="chip">1200px WebP 快取</span>
           </div>
-          <p style="font-size:0.9rem;color:var(--muted);">
-            支援 HEIC/JPG 讀取、EXIF 自動解析與相似影像去重；於發佈官網草稿匣前自動產生 1200px 最佳化 WebP 縮圖與本地快取，大幅縮減行動端傳輸體積。
+          <p style="font-size:0.9rem;color:var(--text-sec);margin:0;">
+            把家庭旅遊與料理照片快速整理去重、讀取 EXIF，並在發佈到小灶草稿匣前自動產生 1200px 最佳化 WebP 縮圖快取，讓手機看圖飛快又省流量。
           </p>
         </div>
       </div>
     </section>
 
     <section id="skills" class="reveal">
-      <div class="sec-title">🧰 專長技能矩陣</div>
+      <div class="sec-title">🧰 灶台上的常用工具（技術棧）</div>
       <div class="skills-wrap">
         <div class="skill-box">
           <h4>程式語言與框架</h4>
-          <div style="font-size:0.88rem;">Java (含 Java 17)、Spring Boot、Spring MVC、Struts2、Python、FastAPI、React、SQL、Android</div>
+          <div style="font-size:0.88rem;color:var(--text-sec);">Java (含 Java 17)、Spring Boot、Spring MVC、Struts2、Python、FastAPI、React、SQL、Android</div>
         </div>
         <div class="skill-box">
           <h4>資料庫與儲存</h4>
-          <div style="font-size:0.88rem;">Oracle、MSSQL (含 SSIS 同步)、MySQL、PostgreSQL (Supabase)、SQLite</div>
+          <div style="font-size:0.88rem;color:var(--text-sec);">Oracle、MSSQL (含 SSIS 同步)、MySQL、PostgreSQL (Supabase)、SQLite</div>
         </div>
         <div class="skill-box">
-          <h4>雲端、DevOps 與架構</h4>
-          <div style="font-size:0.88rem;">Docker、Rancher、Kubernetes、Harbor、ArgoCD、Jenkins CI/CD、Cloud Run、Vercel、GCP、SSE/Webhook、WebSocket</div>
+          <h4>雲端、DevOps 與整合</h4>
+          <div style="font-size:0.88rem;color:var(--text-sec);">Docker、Rancher、Kubernetes、Harbor、ArgoCD、Jenkins CI/CD、Cloud Run、Vercel、GCP、SSE / WebSocket</div>
         </div>
         <div class="skill-box">
-          <h4>AI 自動化與資安治理</h4>
-          <div style="font-size:0.88rem;">Claude Code、Cursor AI、Gemini API、Multi-Agent、OpenSpec、AISDLC (SDD)、WhiteSource、Checkmarx、ISMS</div>
+          <h4>AI 協作與資安治理</h4>
+          <div style="font-size:0.88rem;color:var(--text-sec);">Claude Code、Cursor AI、Gemini API、Multi-Agent、OpenSpec、AISDLC (SDD)、WhiteSource、Checkmarx、ISMS</div>
         </div>
       </div>
     </section>
 
     <section id="bio" class="reveal">
-      <div class="sec-title">💡 工程理念與自傳精選</div>
-      <div class="bio-card">
-        <p style="margin-top:0;">我在台灣大哥大擔任系統開發工程師 12 年，長期支撐全台直營與加盟門市第一線交易，養成<strong>「系統穩定優先、改善要能量化」</strong>的工程習慣，並主導 POS 容器化改寫、Jenkins CI/CD 與處級 CCOE / Docker 雲原生轉型。</p>
-        <p style="margin-bottom:0;">近兩年積極導入 AISDLC 與 OpenSpec 推動 SDD 開發模式，建立知識庫與維運小幫手推廣團隊；業餘亦持續透過 Side Projects 實踐從 0 到 1 的雲端全端電商與 Multi-Agent 自動化中樞，驗證將 AI 真正落地於日常營運與跨系統整合的執行力。</p>
+      <div class="sec-title">📝 寫在最後：店小二的工程信念</div>
+      <div class="bio-box">
+        <p style="margin-top:0;">就像燉一鍋老滷不能偷工減料，我在台灣大哥大擔任系統開發工程師 12 年，天天面對全台直營與加盟門市交易，養成了<strong>「系統穩定優先、改善要能量化」</strong>的習慣——無論是 DOA 自動移倉每月省下 1,620 分鐘，或將門市未盤點缺失從 33 件降到 3 件，每個調整都要看得到真實成效。</p>
+        <p style="margin-bottom:0;">近兩年我把 AI 與 SDD（Spec-Driven Development）帶進團隊建立維運知識庫；下班後則透過小灶私廚官網、自動化攝影整理與 Multi-Agent 小助手，把技術真正化作照顧生活與家人的溫暖工具。</p>
       </div>
     </section>
   </main>
 
   <script>
-    // 1. 粒子連線星空特效
-    const canvas = document.getElementById('bgCanvas');
+    // 1. 柔和暖黃灶火微光粒子（取代冰冷科技線條）
+    const canvas = document.getElementById('emberCanvas');
     const ctx = canvas.getContext('2d');
-    let pts = [];
+    let embers = [];
     function resize() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
     }
     window.addEventListener('resize', resize);
     resize();
-    for (let i = 0; i < 48; i++) {
-      pts.push({
+    for (let i = 0; i < 28; i++) {
+      embers.push({
         x: Math.random() * window.innerWidth,
         y: Math.random() * window.innerHeight,
-        vx: (Math.random() - 0.5) * 0.45,
-        vy: (Math.random() - 0.5) * 0.45,
+        r: 1.5 + Math.random() * 2.8,
+        vy: -0.25 - Math.random() * 0.45,
+        vx: (Math.random() - 0.5) * 0.25,
+        alpha: 0.15 + Math.random() * 0.35,
       });
     }
-    function animBg() {
+    function animEmbers() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const col = document.body.classList.contains('light') ? '2, 132, 199' : '56, 189, 248';
-      pts.forEach((p, i) => {
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
-        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
-        ctx.fillStyle = `rgba(${col}, 0.55)`;
-        ctx.beginPath(); ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2); ctx.fill();
-        for (let j = i + 1; j < pts.length; j++) {
-          const d = Math.hypot(p.x - pts[j].x, p.y - pts[j].y);
-          if (d < 130) {
-            ctx.strokeStyle = `rgba(${col}, ${(1 - d / 130) * 0.22})`;
-            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
-          }
-        }
+      embers.forEach(e => {
+        e.x += e.vx;
+        e.y += e.vy;
+        if (e.y < -10) { e.y = canvas.height + 10; e.x = Math.random() * canvas.width; }
+        if (e.x < 0 || e.x > canvas.width) e.vx *= -1;
+        ctx.fillStyle = `rgba(217, 119, 6, ${e.alpha})`;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fill();
       });
-      requestAnimationFrame(animBg);
+      requestAnimationFrame(animEmbers);
     }
-    animBg();
+    animEmbers();
 
-    // 2. 打字機效果
-    const phrases = [
-      '> 12+ Years Retail POS & Enterprise Java Architect',
-      '> Cloud Native · Docker · K8s · CI/CD Transformer',
-      '> Spec-Driven Development & Multi-Agent Builder'
+    // 2. 溫馨問候語輪播（取代冰冷終端機）
+    const greetings = [
+      '☕ 歡迎來到小灶的數位後場｜店小二的職人工坊',
+      '🍲 白天寫 12 年企業 POS 系統，晚上顧小灶火候',
+      '✨ 用程式與 AI 溫度，把每件複雜的事變簡單'
     ];
-    let pi = 0, ci = 0, del = false;
-    function typeLoop() {
-      const el = document.getElementById('typeTarget');
-      const cur = phrases[pi];
-      el.textContent = cur.slice(0, ci) + (Math.floor(Date.now() / 450) % 2 ? '_' : ' ');
-      if (!del) {
-        ci++;
-        if (ci > cur.length) { del = true; setTimeout(typeLoop, 1500); return; }
-      } else {
-        ci--;
-        if (ci <= 2) { del = false; pi = (pi + 1) % phrases.length; }
-      }
-      setTimeout(typeLoop, del ? 28 : 52);
-    }
-    typeLoop();
+    let gi = 0;
+    setInterval(() => {
+      gi = (gi + 1) % greetings.length;
+      const el = document.getElementById('greetingPill');
+      if (el) el.textContent = greetings[gi];
+    }, 3600);
 
-    // 3. Scroll Reveal 與 KPI Count-Up
+    // 3. 滾動浮現與數字計數動畫
     const io = new IntersectionObserver(entries => {
       entries.forEach(e => {
         if (e.isIntersecting) {
@@ -455,48 +514,48 @@
             const target = Number(el.dataset.count);
             const suf = el.dataset.suffix || '';
             let cur = 0;
-            const step = Math.max(1, Math.ceil(target / 32));
+            const step = Math.max(1, Math.ceil(target / 30));
             const t = setInterval(() => {
               cur = Math.min(target, cur + step);
               el.textContent = cur.toLocaleString() + suf;
               if (cur >= target) clearInterval(t);
-            }, 24);
+            }, 26);
           });
         }
       });
-    }, { threshold: 0.15 });
+    }, { threshold: 0.12 });
     document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-    // 4. 工作經歷分頁資料
+    // 4. 五大資歷分頁
     const expData = [
       [
-        '<strong>容器化改寫</strong>：主導 POS Report、PriceEngine 改寫為 Spring Boot + openjdk-alpine 容器化架構，完成 Struts2 → Spring MVC 升級。',
-        '<strong>CI/CD 與微服務</strong>：導入 Jenkins CI/CD 與自動化測試，包膜預約／盤點 APP 後端以 Docker + Rancher 部署。',
-        '<strong>自建 Android 盤點 APP</strong>：取代封閉式盤點機，開發 19 支後端服務支援 M+/NT 登入與行動調撥。',
-        '<strong>瀏覽器汰換 &amp; MAC 導入</strong>：主導 POS IE → Chrome 專案改寫 ActiveX 硬體介接；2026/06/30 準時上線 25 間門市 macOS 雙平台 POS。',
-        '<strong>HPS_BUS 現代化規劃</strong>：拆分 L0/L1 容器化（35–60 人日）與 L2/L3 Java 17 重寫（630–1,020 人日）路線，啟動 POS WebSocket Java 17 重構。'
+        '<strong>容器化改寫</strong>：主導 POS Report、PriceEngine 改寫為 Spring Boot + openjdk-alpine 容器化架構，完成 Struts2 → Spring MVC 升級強化資安。',
+        '<strong>CI/CD 與微服務</strong>：2020 年起導入 Jenkins CI/CD 與自動化測試，並以 Docker + Rancher 部署包膜預約／盤點 APP 後端服務。',
+        '<strong>自建 Android 盤點 APP</strong>：取代封閉式盤點機，開發 19 支後端服務支援 M+/NT 登入與行動調撥，大幅減少紙本。',
+        '<strong>瀏覽器汰換 &amp; MAC 導入</strong>：主導 IE → Chrome 改寫 ActiveX 硬體介接；2026/06/30 準時上線 25 間門市 Windows／macOS 雙平台 POS。',
+        '<strong>系統現代化規劃</strong>：主導 HPS_BUS 現代化評估，拆分 L0/L1 容器化（35–60 人日）與 L2/L3 Java 17 重寫（630–1,020 人日）路線，並啟動 POS WebSocket Java 17 重構。'
       ],
       [
         '<strong>SDD 流程導入</strong>：以 AISDLC 模板＋OpenSpec 產出 PRD/FRD/SRD/API/AT，實作 5G SA、Apple 外箱條碼轉換、循環箱管理等需求。',
-        '<strong>AI 效益量化</strong>：運用 Cursor AI 節省約 30–40% 開發時間、50% 文件製作時間；2026 年累計 81 個 Claude Code session 協作。',
-        '<strong>知識庫與維運小幫手</strong>：AI 分析 HPS 兩百多支程式並擴展至 POS/MSI 維運小幫手（查詢功能表、錯誤碼並生成 SQL），向團隊推廣。',
+        '<strong>AI 效益量化</strong>：運用 Cursor AI 節省約 30–40% 開發時間、50% 文件製作時間；2026 年累計 81 個 Claude Code session 深度協作。',
+        '<strong>維運知識庫與小幫手</strong>：AI 分析 HPS 兩百多支程式並擴展建立 POS/MSI 維運小幫手（查詢功能表、錯誤碼與 SQL 生成），推廣至其他團隊。',
         '<strong>專利申請</strong>：已送出「用於電信業銷售點(POS)系統之智慧化價格計算引擎(Price Engine)及方法」專利申請。'
       ],
       [
-        '<strong>全區包膜開放</strong>：整合南北兩家供應商預約與拋帳機制，預估每月增加 100 萬效益。',
+        '<strong>全區包膜開放</strong>：整合南北供應商預約與拋帳機制，新增 5 支報表，預估每月增加 100 萬效益。',
         '<strong>促銷機制開發</strong>：實作商品加購、滿額／滿量加購模式，帶動配件每月營收 200–300 萬。',
-        '<strong>momo 幣折抵與自動化</strong>：完成門市 momo 幣折抵、自動對帳及 ERP-FS 月結串接；NP 失敗件退貨自動化每月省約 450 分鐘。',
+        '<strong>momo 幣折抵與自動化</strong>：完成門市 momo 幣折抵、自動對帳及 ERP-FS 月結串接；NP 失敗件退貨自動化每月省約 450 分鐘人工。',
         '<strong>多元代收 &amp; 循環箱 ESG</strong>：導入悠遊卡、停車費、宅配通與銀聯卡；循環箱年省約 70 萬元成本與 91.2 噸碳排。'
       ],
       [
         '<strong>DOA 自動移倉</strong>：每月省去 540 筆人工登記，節省約 1,620 分鐘工時。',
-        '<strong>門市缺失改善</strong>：未盤點缺失由 33 件降至 3 件、未關帳由 7 件降至 1 件。',
-        '<strong>年盤防弊與後勤工具化</strong>：門市年盤不樂見行為降至 0 件；開發批次移倉（月約 1,500 件）與調帳介面。',
-        '<strong>月結作業</strong>：POS 每月庫存結帳與 momo 幣對帳連續維持 0 出錯、100% 準時交付。'
+        '<strong>門市缺失改善</strong>：優化通知機制，未盤點缺失由 33 件降至 3 件、未關帳由 7 件降至 1 件。',
+        '<strong>年盤防弊與後勤工具化</strong>：門市年盤不樂見行為降至 0 件；開發批次移倉（月約 1,500 件）、督導異動自動排程與調帳介面。',
+        '<strong>月結零出錯</strong>：負責 POS 每月庫存結帳與 momo 幣對帳，連續維持 0 出錯、100% 準時交付。'
       ],
       [
-        '<strong>CCOE &amp; Docker 處級窗口</strong>：推動處內 Cloud Native 轉型，週期追蹤與 GCP 費用盤點。',
-        '<strong>資安窗口與弱點覆核</strong>：負責 NCC 訪查、內外稽、WhiteSource；逐項覆核 BUS 15 項弱掃並修補 SQL Injection、XSS、CSRF 等項目。',
+        '<strong>CCOE &amp; Docker 處級窗口</strong>：推動處內 Cloud Native 轉型，週期追蹤並定期盤點 GCP 雲端費用。',
+        '<strong>資安窗口與弱點覆核</strong>：負責 NCC 訪查、內外稽、WhiteSource；逐項覆核 BUS 15 項靜態弱掃並修補 SQL Injection、XSS、CSRF 等項目。',
         '<strong>跨系統專案 &amp; 5G SA</strong>：參與 ERP、GSMBS、PSMS 介接及微樂志工搬遷 GCP；5G SA 於 2026/11/25 準時上線並累計處理 1,500+ 需求單。'
       ]
     ];
@@ -506,19 +565,6 @@
       document.getElementById('expPanel').innerHTML = '<ul class="exp-list">' + expData[idx].map(li => `<li>${li}</li>`).join('') + '</ul>';
     }
     showExpTab(0, document.querySelector('.tab-btn'));
-
-    // 5. 3D 卡片傾斜微互動
-    document.querySelectorAll('.tilt-card').forEach(card => {
-      card.addEventListener('mousemove', e => {
-        const r = card.getBoundingClientRect();
-        const rx = ((e.clientY - r.top) / r.height - 0.5) * -6;
-        const ry = ((e.clientX - r.left) / r.width - 0.5) * 6;
-        card.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-3px)`;
-      });
-      card.addEventListener('mouseleave', () => { card.style.transform = ''; });
-    });
-
-    function toggleTheme() { document.body.classList.toggle('light'); }
   </script>
 </body>
 </html>
