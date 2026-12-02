@@ -554,6 +554,14 @@ export default function CommunityView() {
                                 {tab.label}
                             </button>
                         ))}
+                        <a
+                            href="/xiaoer.html"
+                            className="community-tab-btn"
+                            style={{ textDecoration: 'none', borderStyle: 'dashed' }}
+                            title="查看小灶網站幕後店小二的工程師互動履歷"
+                        >
+                            🧑‍💻 認識店小二
+                        </a>
                     </div>
                 </div>
 
