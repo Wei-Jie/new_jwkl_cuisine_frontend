@@ -71,6 +71,20 @@
     margin-bottom: 8px;
 }
 
+.cny-deadline-banner {
+    display: block;
+    width: fit-content;
+    margin-bottom: 10px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: #fef2f2;
+    border: 1.5px solid #fca5a5;
+    color: #b91c1c;
+    font-size: 0.96rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+}
+
 .cny-modal-title {
     margin: 0;
     font-size: 1.12rem;

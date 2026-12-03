@@ -77,6 +77,7 @@ export default function CnyNoticeModal() {
 
                 <div className="cny-modal-header">
                     <span className="cny-modal-badge">🏮 小灶私廚・年菜預購小叮嚀</span>
+                    <div className="cny-deadline-banner">⏰ 預購截止：12/28（一）</div>
                     <h2 id="cny-modal-title" className="cny-modal-title">
                         下單前有幾件事情要拜託大家留意一下~~
                     </h2>
