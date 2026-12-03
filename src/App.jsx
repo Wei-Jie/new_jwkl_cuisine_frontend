@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { HashRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import ShoppingCart from './components/ShoppingCart';
+import CnyNoticeModal from './components/CnyNoticeModal';
 import CustomerSPA from './pages/CustomerSPA';
 import CustomerTrack from './pages/CustomerTrack';
 import AdminPortal from './pages/AdminPortal';
@@ -177,6 +178,7 @@ export default function App() {
     return (
         <HashRouter>
             <GA4Tracker />
+            <CnyNoticeModal />
             <Header 
                 cartCount={cart.reduce((sum, item) => sum + item.qty, 0)} 
                 onCartOpen={() => setIsCartOpen(true)}
