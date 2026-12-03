@@ -96,7 +96,7 @@ export default function CnyNoticeModal() {
                     <div className="cny-notice-item">
                         <div className="cny-notice-heading">📌 出貨與面交時間</div>
                         <ul>
-                            <li><strong>宅配：</strong>會提前在過年前兩週寄出，不用擔心年底物流塞車！</li>
+                            <li><strong>宅配：</strong>會提前在過年前兩週寄出，不用擔心農曆年前物流塞車！</li>
                             <li><strong>面交：</strong>統一約在除夕當週，讓你熱騰騰、新鮮迎接圍爐夜。</li>
                         </ul>
                     </div>
