@@ -362,6 +362,7 @@ const CommunityTab = () => {
             case 'ANNOUNCEMENT': return '🥘 灶下公告';
             case 'EVENT': return '🎉 限時活動';
             case 'SERIAL': return '📖 故事連載';
+            case 'PAGE': return '🧑‍💻 專頁統計';
             default: return cat;
         }
     };
@@ -600,10 +601,12 @@ const CommunityTab = () => {
                                                     fontWeight: '700',
                                                     backgroundColor: post.category === 'ANNOUNCEMENT' ? '#fee2e2' : 
                                                                     post.category === 'EVENT' ? '#fef3c7' : 
-                                                                    post.category === 'SERIAL' ? '#e0f2fe' : '#f0fdf4',
+                                                                    post.category === 'SERIAL' ? '#e0f2fe' :
+                                                                    post.category === 'PAGE' ? '#f3e8ff' : '#f0fdf4',
                                                     color: post.category === 'ANNOUNCEMENT' ? '#991b1b' : 
                                                            post.category === 'EVENT' ? '#92400e' : 
-                                                           post.category === 'SERIAL' ? '#075985' : '#166534'
+                                                           post.category === 'SERIAL' ? '#075985' :
+                                                           post.category === 'PAGE' ? '#6b21a8' : '#166534'
                                                 }}>
                                                     {getCategoryLabel(post.category)}
                                                 </span>
@@ -640,6 +643,9 @@ const CommunityTab = () => {
                                                 }}>
                                                     {post.status === 'PUBLISHED' ? '● 已發布' : '○ 草稿'}
                                                 </span>
+                                                <div style={{ fontSize: '11px', color: 'var(--color-text-secondary)', marginTop: '4px' }}>
+                                                    👁️ {(post.views || 0).toLocaleString()} 次
+                                                </div>
                                             </td>
                                             <td data-label="發布時間" style={{ fontSize: '12px' }}>
                                                 {post.createdAt ? new Date(post.createdAt).toLocaleDateString('zh-TW', { hour: '2-digit', minute:'2-digit' }) : '-'}

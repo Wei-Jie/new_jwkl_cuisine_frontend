@@ -351,8 +351,9 @@
           <span class="chip">☁️ 雲原生 / AI 協作實踐者</span>
           <span class="chip">🏅 POS 價格引擎專利申請中</span>
         </div>
-        <div style="margin-top:0.75rem;font-size:0.82rem;color:var(--text-sec);">
-          🕒 資料最後更新：2026-12-03 00:22
+        <div style="margin-top:0.75rem;font-size:0.82rem;color:var(--text-sec);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;">
+          <span>🕒 資料最後更新：2026-12-03 00:22</span>
+          <span>👁️ 累計瀏覽：<strong data-xiaoer-views>--</strong> 次</span>
         </div>
       </div>
     </section>
@@ -459,7 +460,7 @@
     </section>
 
     <footer style="text-align:center;margin-top:2.5rem;padding-top:1.2rem;border-top:1px dashed var(--border);font-size:0.82rem;color:var(--text-sec);">
-      🏮 小灶私廚數位後場手札 · 資料最後更新：2026-12-03 00:22
+      🏮 小灶私廚數位後場手札 · 資料最後更新：2026-12-03 00:22 · 👁️ 累計瀏覽：<span data-xiaoer-views>--</span> 次
     </footer>
   </main>
 
@@ -575,6 +576,37 @@
       document.getElementById('expPanel').innerHTML = '<ul class="exp-list">' + expData[idx].map(li => `<li>${li}</li>`).join('') + '</ul>';
     }
     showExpTab(0, document.querySelector('.tab-btn'));
+
+    // 5. 店小二的手札瀏覽次數累加與顯示（串接小灶後端 posts id=21）
+    (async function trackXiaoerViews() {
+      const XIAOER_POST_ID = 21;
+      const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      const apiBase = isLocal ? 'http://localhost:8080' : 'https://cuisine-backend-382473631041.asia-east1.run.app';
+      const viewEls = document.querySelectorAll('[data-xiaoer-views]');
+      const sessionKey = 'xiaoer_page_viewed_v1';
+
+      try {
+        // 同一瀏覽器工作階段僅累加一次，避免按 F5 重複灌水
+        if (!sessionStorage.getItem(sessionKey)) {
+          const postRes = await fetch(`${apiBase}/api/v1/posts/${XIAOER_POST_ID}/view`, {
+            method: 'POST'
+          });
+          if (postRes.ok) {
+            sessionStorage.setItem(sessionKey, '1');
+          }
+        }
+        const getRes = await fetch(`${apiBase}/api/v1/posts/${XIAOER_POST_ID}?_t=${Date.now()}`);
+        if (getRes.ok) {
+          const data = await getRes.json();
+          const count = Number(data.views ?? 0);
+          viewEls.forEach(el => {
+            el.textContent = count.toLocaleString('zh-TW');
+          });
+        }
+      } catch (err) {
+        console.warn('店小二手札瀏覽次數載入失敗:', err);
+      }
+    })();
   </script>
 </body>
 </html>
