@@ -244,11 +244,14 @@
       border-radius: 8px;
     }
     .book-page {
-      background: var(--paper);
+      background-color: var(--paper);
       border: 1px solid #e7dcc8;
       overflow: hidden;
       position: relative;
       color: var(--text);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      isolation: isolate;
     }
     /* 書頁內頁微細紙張漸層與書脊陰影 */
     .book-page.--left {
@@ -800,8 +803,8 @@
   <section id="bookView" aria-label="店小二的手札翻書模式">
     <div class="book-stage">
       <div id="flipbook">
-        <!-- Page 1：封面（硬殼精裝） -->
-        <div class="book-page book-cover" data-density="hard">
+        <!-- Page 1：封面（統一軟頁管線避免與內頁切換殘影，保留精裝燙金視覺） -->
+        <div class="book-page book-cover">
           <div class="cover-frame">
             <span class="cover-badge">🏮 小灶私廚 · 數位後場職人誌</span>
             <div>
@@ -1048,8 +1051,8 @@
           </div>
         </div>
 
-        <!-- Page 8：封底（硬殼精裝） -->
-        <div class="book-page book-cover" data-density="hard">
+        <!-- Page 8：封底（統一軟頁管線避免第7頁翻至第8頁文字殘留） -->
+        <div class="book-page book-cover">
           <div class="cover-frame" style="justify-content:center;gap:18px;">
             <div style="font-size:2.2rem;">🏮</div>
             <div>
