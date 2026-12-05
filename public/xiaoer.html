@@ -5,35 +5,44 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>店小二的手札｜王韋傑 Jeff Wang · 小灶私廚幕後工程師</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #fcfbf7;
+      --bg: #f4efe6;
       --surface: #ffffff;
-      --paper: #fffdf8;
-      --paper-edge: #f3eadb;
-      --border: #e7e5e4;
-      --primary: #d97706;
-      --primary-hover: #b45309;
+      --paper: #faf6ec;
+      --paper-dark: #f2ead9;
+      --ink: #352b22;
+      --ink-soft: #5f5144;
+      --ink-muted: #8a7b6b;
+      --border: #e5dccb;
+      --primary: #c46a1c;
+      --primary-hover: #9f4f10;
       --primary-light: #fef3c7;
-      --text: #1c1917;
-      --text-sec: #57534e;
-      --muted: #78716c;
+      --hl-amber: rgba(251, 191, 36, 0.34);
+      --hl-sage: rgba(134, 189, 146, 0.28);
+      --hl-rose: rgba(244, 162, 145, 0.28);
+      --font-hand: "LXGW WenKai TC", "Klee One", "Noto Sans TC", serif;
+      --font-script: "Caveat", cursive;
+      --font-sans: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
       --shadow-sm: 0 2px 8px rgba(41, 37, 36, 0.05);
-      --shadow: 0 8px 28px rgba(180, 83, 9, 0.08);
+      --shadow: 0 10px 28px rgba(92, 60, 28, 0.10);
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-family: var(--font-hand);
       background-color: var(--bg);
+      /* 溫潤日式亞麻／淺木書桌光影，完全零雜點 */
       background-image:
-        radial-gradient(920px 440px at 12% -6%, rgba(251, 191, 36, 0.14), transparent 70%),
-        radial-gradient(780px 400px at 88% 6%, rgba(217, 119, 6, 0.08), transparent 68%);
-      background-repeat: no-repeat;
-      color: var(--text);
-      line-height: 1.7;
+        radial-gradient(960px 460px at 14% -4%, rgba(251, 191, 36, 0.14), transparent 70%),
+        radial-gradient(820px 420px at 88% 10%, rgba(196, 106, 28, 0.08), transparent 68%),
+        linear-gradient(180deg, #f6f1e8 0%, #ede5d8 100%);
+      background-attachment: fixed;
+      color: var(--ink);
+      line-height: 1.78;
       overflow-x: hidden;
       min-height: 100vh;
     }
@@ -46,13 +55,13 @@
       width: 0%;
       height: 3px;
       z-index: 80;
-      background: linear-gradient(90deg, #f59e0b 0%, #d97706 55%, #fbbf24 100%);
-      box-shadow: 0 0 10px rgba(217, 119, 6, 0.42);
-      transition: width 0.18s ease;
+      background: linear-gradient(90deg, #e09132 0%, #b85b14 55%, #f2b84b 100%);
+      box-shadow: 0 0 10px rgba(196, 106, 28, 0.38);
+      transition: width 0.22s ease;
       pointer-events: none;
     }
 
-    /* 2. 全域游標暖燈柔光（大面積極淡漫射，絕無雜點） */
+    /* 2. 全域游標暖燈柔光（大面積極淡漫射） */
     #cursorAura {
       position: fixed;
       top: 0;
@@ -64,12 +73,613 @@
       z-index: 0;
       opacity: 0;
       transform: translate3d(-999px, -999px, 0);
-      background: radial-gradient(circle, rgba(245, 158, 11, 0.09) 0%, rgba(251, 191, 36, 0.03) 42%, transparent 72%);
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.08) 0%, rgba(251, 191, 36, 0.025) 44%, transparent 72%);
       transition: opacity 0.35s ease;
       will-change: transform, opacity;
     }
 
-    /* 3. 卡片局部游標柔光 ＋ 暖金微光掃過 */
+    /* 導覽列 */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(250, 246, 236, 0.90);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: var(--font-sans);
+    }
+    .brand {
+      font-family: var(--font-hand);
+      font-weight: 700;
+      font-size: 1.12rem;
+      color: var(--primary-hover);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.04em;
+    }
+    .nav-links {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .nav-links a, .btn {
+      text-decoration: none;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      background: rgba(255, 253, 248, 0.95);
+      border: 1px solid #dfd4c1;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: var(--font-sans);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .nav-links a:hover, .btn:hover {
+      border-color: var(--primary);
+      color: var(--primary-hover);
+      background: #fff7e6;
+      transform: translateY(-1px);
+    }
+    .nav-links a.btn-warm,
+    .btn-warm {
+      background: var(--primary) !important;
+      color: #ffffff !important;
+      border-color: var(--primary) !important;
+    }
+    .nav-links a.btn-warm:hover,
+    .btn-warm:hover {
+      background: var(--primary-hover) !important;
+      border-color: var(--primary-hover) !important;
+    }
+    .btn-mode {
+      background: #fff8e7;
+      border-color: #d9933c;
+      color: #8c450d;
+      font-weight: 700;
+    }
+
+    body.mode-book #scrollView { display: none; }
+    body.mode-scroll #bookView { display: none; }
+
+    /* ======================================================
+       📓 日式文青手作筆記本模式（攤開精裝手帳）
+       ====================================================== */
+    #bookView {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 16px 42px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .notebook-desk {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 6px 0 16px;
+    }
+    /* 實體精裝書皮外殼（皮革護封＋左右真實頁疊厚度＋酒紅緞帶書籤） */
+    .notebook-shell {
+      position: relative;
+      padding: 13px 16px 15px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #6e4f37 0%, #563c29 50%, #442f20 100%);
+      box-shadow:
+        0 26px 56px rgba(53, 36, 22, 0.28),
+        0 8px 20px rgba(53, 36, 22, 0.16),
+        inset 0 1px 1px rgba(255, 240, 215, 0.25);
+      max-width: 100%;
+    }
+    /* 精裝書皮縫線質感 */
+    .notebook-shell::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px dashed rgba(246, 228, 198, 0.22);
+      border-radius: 10px;
+      pointer-events: none;
+    }
+    /* 左右兩側紙疊厚度切邊 */
+    .notebook-pages-wrap {
+      position: relative;
+      border-radius: 6px;
+      background: #e6dcc8;
+      padding: 0 5px 4px;
+      box-shadow:
+        inset 3px 0 0 #f6efe2,
+        inset -3px 0 0 #f6efe2,
+        0 3px 0 #d9cdb6;
+    }
+    /* 酒紅色緞帶書籤 */
+    .bookmark-ribbon {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 54px;
+      background: linear-gradient(180deg, #9f2d2d 0%, #7f1d1d 100%);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+      z-index: 20;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.22);
+      pointer-events: none;
+    }
+
+    #flipbook {
+      border-radius: 4px;
+    }
+
+    /* 每頁手帳紙面（暖米白道林紙＋極淡5mm日式方眼格） */
+    .book-page {
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(to right, rgba(168, 144, 112, 0.11) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(168, 144, 112, 0.11) 1px, transparent 1px);
+      background-size: 20px 20px;
+      border: 1px solid #e4d8c3;
+      overflow: hidden;
+      position: relative;
+      color: var(--ink);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      isolation: isolate;
+    }
+    /* 左頁與右頁書脊立體陰影 */
+    .book-page.--left::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 34px;
+      height: 100%;
+      pointer-events: none;
+      background: linear-gradient(to left, rgba(72, 48, 26, 0.13) 0%, rgba(72, 48, 26, 0.04) 38%, transparent 100%);
+      z-index: 6;
+    }
+    .book-page.--right::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 34px;
+      height: 100%;
+      pointer-events: none;
+      background: linear-gradient(to right, rgba(72, 48, 26, 0.14) 0%, rgba(72, 48, 26, 0.04) 38%, transparent 100%);
+      z-index: 6;
+    }
+
+    /* 橫線信紙頁（第 7 頁：小二的話） */
+    .book-page.ruled-paper {
+      background-color: #fbf7ed;
+      background-image:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 29px,
+          rgba(168, 144, 112, 0.22) 29px,
+          rgba(168, 144, 112, 0.22) 30px
+        );
+      background-position: 0 26px;
+    }
+
+    .page-inner {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 22px 28px 16px;
+      position: relative;
+      z-index: 2;
+    }
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1.5px dashed rgba(159, 128, 92, 0.42);
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+    .page-head-title {
+      color: var(--primary-hover);
+      font-weight: 700;
+      font-size: 0.96rem;
+      letter-spacing: 0.05em;
+    }
+    .page-no {
+      font-family: var(--font-script);
+      font-size: 1.05rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+    .page-body {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: #d9c5a3 transparent;
+    }
+    .page-body::-webkit-scrollbar { width: 4px; }
+    .page-body::-webkit-scrollbar-thumb { background: #d9c5a3; border-radius: 999px; }
+    .page-foot {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dotted rgba(159, 128, 92, 0.35);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    /* 手帳文青螢光筆與和紙膠帶裝飾 */
+    .hl-amber {
+      background: linear-gradient(transparent 56%, var(--hl-amber) 56%);
+      padding: 0 3px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .hl-sage {
+      background: linear-gradient(transparent 56%, var(--hl-sage) 56%);
+      padding: 0 3px;
+      font-weight: 700;
+      color: #2f4b36;
+    }
+    .hl-rose {
+      background: linear-gradient(transparent 56%, var(--hl-rose) 56%);
+      padding: 0 3px;
+      font-weight: 700;
+      color: #7a2e22;
+    }
+    .washi-tape {
+      position: absolute;
+      height: 20px;
+      background: rgba(235, 198, 126, 0.56);
+      border-left: 1px dashed rgba(159, 114, 52, 0.3);
+      border-right: 1px dashed rgba(159, 114, 52, 0.3);
+      box-shadow: 0 1px 3px rgba(92, 60, 28, 0.10);
+      pointer-events: none;
+    }
+    .washi-tape.sage {
+      background: rgba(169, 201, 174, 0.54);
+    }
+    .washi-tape.rose {
+      background: rgba(236, 178, 165, 0.52);
+    }
+
+    /* 扉頁（Page 1）拍立得相片＋復古日期郵戳 */
+    .title-page-wrap {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      padding: 10px 6px 4px;
+      position: relative;
+    }
+    .date-stamp {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 68px;
+      height: 68px;
+      border: 1.8px solid rgba(176, 68, 52, 0.55);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: rgba(168, 58, 42, 0.72);
+      transform: rotate(11deg);
+      font-size: 0.64rem;
+      line-height: 1.2;
+      pointer-events: none;
+    }
+    .date-stamp::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 1px dashed rgba(176, 68, 52, 0.42);
+      border-radius: 50%;
+    }
+    .polaroid {
+      position: relative;
+      background: #ffffff;
+      padding: 10px 10px 24px;
+      border-radius: 4px;
+      box-shadow: 0 8px 22px rgba(72, 48, 26, 0.14);
+      transform: rotate(-2deg);
+      margin-top: 8px;
+      width: 204px;
+    }
+    .polaroid img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 2px;
+      display: block;
+    }
+    .polaroid-cap {
+      font-family: var(--font-script);
+      font-size: 1.08rem;
+      color: var(--ink-soft);
+      margin-top: 6px;
+      line-height: 1;
+    }
+    .notebook-title {
+      font-size: 1.95rem;
+      font-weight: 700;
+      color: #4a3320;
+      margin: 8px 0 2px;
+      letter-spacing: 0.1em;
+    }
+    .notebook-sub {
+      font-size: 0.96rem;
+      color: var(--ink-soft);
+      margin: 0 0 8px;
+    }
+    .hand-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 4px 0;
+    }
+    .hand-tag {
+      font-size: 0.76rem;
+      color: #6b4423;
+      background: rgba(254, 243, 199, 0.72);
+      border: 1px dashed #d6a760;
+      padding: 2px 10px;
+      border-radius: 4px;
+    }
+    .flip-cue {
+      font-size: 0.8rem;
+      color: var(--primary-hover);
+      letter-spacing: 0.04em;
+      padding: 4px 12px;
+      border-bottom: 1.5px dotted var(--primary);
+    }
+
+    /* 便利貼 KPI（Page 2） */
+    .sticky-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+      margin-top: 8px;
+    }
+    .sticky-note {
+      position: relative;
+      background: #fff9dc;
+      border: 1px solid #ebd99d;
+      padding: 12px 10px 10px;
+      text-align: center;
+      box-shadow: 2px 4px 10px rgba(92, 60, 28, 0.08);
+      transform: rotate(-1.2deg);
+    }
+    .sticky-note:nth-child(2n) {
+      background: #f2f8ef;
+      border-color: #cde0c5;
+      transform: rotate(1.1deg);
+    }
+    .sticky-note:nth-child(3) {
+      background: #fdf2ee;
+      border-color: #ecc9be;
+      transform: rotate(0.8deg);
+    }
+    .sticky-note.wide {
+      grid-column: span 2;
+      background: #fff7e6;
+      border-color: #ebd09c;
+      transform: rotate(-0.5deg);
+    }
+    .sticky-val {
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: #8c450d;
+      line-height: 1.25;
+    }
+    .sticky-lbl {
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+
+    /* 手帳筆記章節（Page 3 / 4） */
+    .note-sec {
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px dotted rgba(159, 128, 92, 0.42);
+    }
+    .note-sec:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .note-sec-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #7c3f12;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .note-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.84rem;
+      line-height: 1.66;
+      color: var(--ink);
+    }
+    .note-list li {
+      margin-bottom: 5px;
+    }
+    .note-list li::marker {
+      color: #c46a1c;
+    }
+
+    /* 剪貼簿手作工坊（Page 5） */
+    .scrap-card {
+      position: relative;
+      background: rgba(255, 253, 247, 0.88);
+      border: 1px dashed #cdbba0;
+      border-radius: 6px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 3px 10px rgba(92, 60, 28, 0.05);
+    }
+    .scrap-card h4 {
+      margin: 0 0 4px;
+      font-size: 0.95rem;
+      color: #4a3320;
+    }
+    .scrap-card p {
+      margin: 6px 0 0;
+      font-size: 0.83rem;
+      color: var(--ink-soft);
+      line-height: 1.62;
+    }
+
+    /* 技術棧索引頁（Page 6） */
+    .tool-group {
+      margin-bottom: 13px;
+      padding-left: 10px;
+      border-left: 3px solid rgba(196, 106, 28, 0.45);
+    }
+    .tool-group h4 {
+      margin: 0 0 3px;
+      font-size: 0.92rem;
+      color: #7c3f12;
+    }
+    .tool-group p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      line-height: 1.65;
+    }
+
+    /* 信箋頁（Page 7）與朱紅印章 */
+    .letter-text {
+      font-size: 0.93rem;
+      line-height: 30px;
+      color: var(--ink);
+      margin: 0;
+    }
+    .seal-stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 58px;
+      height: 58px;
+      border: 2.5px solid #b03025;
+      border-radius: 6px;
+      color: #b03025;
+      font-weight: 700;
+      font-size: 0.92rem;
+      line-height: 1.18;
+      letter-spacing: 2px;
+      transform: rotate(-7deg);
+      opacity: 0.82;
+      padding: 4px;
+      text-align: center;
+      background: rgba(254, 226, 226, 0.16);
+    }
+
+    /* 尾頁（Page 8） */
+    .colophon-wrap {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+      padding: 12px;
+    }
+    .colophon-box {
+      border: 1.5px double #cdb794;
+      padding: 18px 20px;
+      border-radius: 6px;
+      background: rgba(255, 253, 248, 0.72);
+      width: 100%;
+      max-width: 340px;
+    }
+
+    /* 翻書下方控制列 */
+    .book-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+      background: rgba(255, 253, 248, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 16px;
+      box-shadow: var(--shadow-sm);
+      font-family: var(--font-sans);
+    }
+    .page-indicator {
+      font-family: var(--font-hand);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary-hover);
+      min-width: 128px;
+      text-align: center;
+    }
+    .book-toc {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .toc-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid #dfd2be;
+      background: rgba(255, 253, 248, 0.92);
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: var(--font-hand);
+    }
+    .toc-pill:hover, .toc-pill.active {
+      background: #fff4d6;
+      border-color: var(--primary);
+      color: var(--primary-hover);
+    }
+
+    /* ======================================================
+       📜 長捲動模式（同時作為 PDF 列印與經典閱讀版）
+       ====================================================== */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 18px 80px;
+    }
     .hero-banner,
     .kpi-card,
     .warm-card,
@@ -93,7 +703,7 @@
       transition: opacity 0.3s ease;
       background: radial-gradient(
         280px circle at var(--mx, 50%) var(--my, 50%),
-        rgba(245, 158, 11, 0.11),
+        rgba(245, 158, 11, 0.10),
         transparent 72%
       );
       z-index: 0;
@@ -129,7 +739,7 @@
         112deg,
         transparent 0%,
         rgba(255, 251, 235, 0.55) 48%,
-        rgba(251, 191, 36, 0.18) 54%,
+        rgba(251, 191, 36, 0.16) 54%,
         transparent 100%
       );
       transform: skewX(-18deg);
@@ -145,411 +755,10 @@
       100% { left: 165%; }
     }
 
-    /* 導覽列 */
-    .nav {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(252, 251, 247, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 11px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .brand {
-      font-weight: 800;
-      font-size: 1.04rem;
-      color: var(--primary-hover);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .nav-links {
-      display: flex;
-      gap: 7px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .nav-links a, .btn {
-      text-decoration: none;
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--text-sec);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      font-family: inherit;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .nav-links a:hover, .btn:hover {
-      border-color: var(--primary);
-      color: var(--primary-hover);
-      background: var(--primary-light);
-      transform: translateY(-1px);
-    }
-    .nav-links a.btn-warm,
-    .btn-warm {
-      background: var(--primary) !important;
-      color: #ffffff !important;
-      border-color: var(--primary) !important;
-    }
-    .nav-links a.btn-warm:hover,
-    .btn-warm:hover {
-      background: var(--primary-hover) !important;
-      border-color: var(--primary-hover) !important;
-    }
-    .btn-mode {
-      background: #fffbeb;
-      border-color: #f59e0b;
-      color: #92400e;
-      font-weight: 700;
-    }
-
-    /* 模式顯示切換 */
-    body.mode-book #scrollView { display: none; }
-    body.mode-scroll #bookView { display: none; }
-
-    /* ======================================================
-       📖 翻書模式（精裝手札 StPageFlip）
-       ====================================================== */
-    #bookView {
-      position: relative;
-      z-index: 1;
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 20px 16px 46px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .book-stage {
-      width: 100%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 8px 0 18px;
-      min-height: 580px;
-    }
-    #flipbook {
-      box-shadow: 0 22px 54px rgba(120, 53, 15, 0.16), 0 6px 18px rgba(41, 37, 36, 0.08);
-      border-radius: 8px;
-    }
-    .book-page {
-      background-color: var(--paper);
-      border: 1px solid #e7dcc8;
-      overflow: hidden;
-      position: relative;
-      color: var(--text);
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      isolation: isolate;
-    }
-    /* 書頁內頁微細紙張漸層與書脊陰影 */
-    .book-page.--left {
-      border-right: 1px solid #dfd2bc;
-      background-image: linear-gradient(to left, rgba(120, 53, 15, 0.06) 0%, rgba(120, 53, 15, 0.015) 7%, transparent 18%);
-    }
-    .book-page.--right {
-      border-left: 1px solid #dfd2bc;
-      background-image: linear-gradient(to right, rgba(120, 53, 15, 0.065) 0%, rgba(120, 53, 15, 0.015) 7%, transparent 18%);
-    }
-    .page-inner {
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      padding: 24px 26px 18px;
-    }
-    .page-body {
-      flex: 1;
-      overflow-y: auto;
-      padding-right: 4px;
-      scrollbar-width: thin;
-      scrollbar-color: #e7c98b transparent;
-    }
-    .page-body::-webkit-scrollbar { width: 5px; }
-    .page-body::-webkit-scrollbar-thumb { background: #e7c98b; border-radius: 999px; }
-    .page-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px dashed #e5d5ba;
-      padding-bottom: 8px;
-      margin-bottom: 14px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .page-head-title {
-      color: var(--primary-hover);
-      font-weight: 800;
-      font-size: 0.86rem;
-      letter-spacing: 0.02em;
-    }
-    .page-foot {
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid #f0e6d6;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
-
-    /* 封面 & 封底精裝樣式 */
-    .book-cover {
-      background: linear-gradient(145deg, #fff8e7 0%, #fef0c7 48%, #f8dfa6 100%);
-      border: 1px solid #dfb96a;
-      box-shadow: inset 12px 0 22px rgba(146, 64, 14, 0.12), inset -3px 0 8px rgba(255, 255, 255, 0.55);
-    }
-    .cover-frame {
-      height: 100%;
-      border: 1.5px solid rgba(180, 83, 9, 0.32);
-      border-radius: 8px;
-      padding: 22px 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      text-align: center;
-      position: relative;
-      background: radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.65), transparent 62%);
-    }
-    .cover-badge {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.82);
-      border: 1px solid #f59e0b;
-      color: #92400e;
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 999px;
-      letter-spacing: 0.04em;
-    }
-    .cover-portrait {
-      width: 175px;
-      aspect-ratio: 1 / 1;
-      object-fit: cover;
-      border-radius: 16px;
-      border: 5px solid #ffffff;
-      box-shadow: 0 12px 26px rgba(120, 53, 15, 0.18);
-      margin: 8px 0 6px;
-    }
-    .cover-title {
-      font-family: "Noto Serif TC", "Noto Sans TC", serif;
-      font-size: 1.9rem;
-      font-weight: 900;
-      color: #78350f;
-      margin: 4px 0 2px;
-      letter-spacing: 0.08em;
-    }
-    .cover-sub {
-      font-size: 0.96rem;
-      font-weight: 700;
-      color: #92400e;
-      margin: 0 0 8px;
-    }
-    .cover-meta {
-      font-size: 0.76rem;
-      color: #78532a;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px 12px;
-    }
-    .cover-hint {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #b45309;
-      background: rgba(255, 255, 255, 0.78);
-      padding: 5px 14px;
-      border-radius: 999px;
-      border: 1px dashed #d97706;
-      animation: pulseHint 2.2s ease-in-out infinite;
-    }
-    @keyframes pulseHint {
-      0%, 100% { transform: translateX(0); opacity: 0.92; }
-      50% { transform: translateX(3px); opacity: 1; }
-    }
-
-    /* 書頁內元素精簡排版 */
-    .p-sec-h {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--primary-hover);
-      margin: 0 0 10px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .p-intro {
-      font-size: 0.88rem;
-      color: var(--text-sec);
-      margin: 0 0 14px;
-      line-height: 1.72;
-    }
-    .p-kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 9px;
-    }
-    .p-kpi-card {
-      background: #ffffff;
-      border: 1px solid #ede2d0;
-      border-radius: 11px;
-      padding: 10px 8px;
-      text-align: center;
-      box-shadow: 0 2px 6px rgba(120, 53, 15, 0.04);
-    }
-    .p-kpi-card.span-2 { grid-column: span 2; }
-    .p-kpi-val { font-size: 1.25rem; font-weight: 800; color: var(--primary); line-height: 1.25; }
-    .p-kpi-lbl { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
-
-    .p-exp-block {
-      background: #ffffff;
-      border: 1px solid #efe4d2;
-      border-left: 3.5px solid var(--primary);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-    }
-    .p-exp-block h4 {
-      margin: 0 0 6px;
-      font-size: 0.88rem;
-      color: var(--primary-hover);
-    }
-    .p-exp-block ul {
-      margin: 0;
-      padding-left: 16px;
-      font-size: 0.79rem;
-      line-height: 1.56;
-      color: var(--text);
-    }
-    .p-exp-block li { margin-bottom: 4px; }
-    .p-exp-block strong { color: #92400e; }
-
-    .p-proj-card {
-      background: #ffffff;
-      border: 1px solid #ede2d0;
-      border-top: 3px solid var(--primary);
-      border-radius: 12px;
-      padding: 11px 13px;
-      margin-bottom: 10px;
-    }
-    .p-proj-card h4 { margin: 0 0 5px; font-size: 0.9rem; color: var(--text); }
-    .p-proj-card p { margin: 5px 0 0; font-size: 0.79rem; color: var(--text-sec); line-height: 1.55; }
-
-    .p-skill-card {
-      background: #ffffff;
-      border: 1px solid #ede2d0;
-      border-radius: 11px;
-      padding: 11px 13px;
-      margin-bottom: 10px;
-    }
-    .p-skill-card h4 { margin: 0 0 4px; font-size: 0.86rem; color: var(--primary-hover); }
-    .p-skill-card div { font-size: 0.8rem; color: var(--text-sec); line-height: 1.55; }
-
-    .p-letter {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      border-radius: 12px;
-      padding: 16px 16px;
-      font-size: 0.88rem;
-      line-height: 1.82;
-      color: var(--text);
-      position: relative;
-    }
-    .seal-stamp {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 56px;
-      height: 56px;
-      border: 2.5px solid #b91c1c;
-      border-radius: 8px;
-      color: #b91c1c;
-      font-family: "Noto Serif TC", serif;
-      font-weight: 900;
-      font-size: 0.86rem;
-      line-height: 1.15;
-      letter-spacing: 2px;
-      transform: rotate(-7deg);
-      opacity: 0.82;
-      margin-top: 14px;
-      padding: 4px;
-      text-align: center;
-      background: rgba(254, 226, 226, 0.2);
-    }
-
-    /* 翻書下方控制列 */
-    .book-controls {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 6px;
-      background: rgba(255, 255, 255, 0.88);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 8px 16px;
-      box-shadow: var(--shadow-sm);
-    }
-    .page-indicator {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--primary-hover);
-      min-width: 96px;
-      text-align: center;
-    }
-    .book-toc {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 10px;
-    }
-    .toc-pill {
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 4px 11px;
-      border-radius: 999px;
-      border: 1px solid #e7dcc8;
-      background: #ffffff;
-      color: var(--text-sec);
-      cursor: pointer;
-      transition: all 0.2s ease;
-      font-family: inherit;
-    }
-    .toc-pill:hover, .toc-pill.active {
-      background: var(--primary-light);
-      border-color: var(--primary);
-      color: var(--primary-hover);
-    }
-
-    /* ======================================================
-       📜 長捲動模式（原經典暖心手札版）
-       ====================================================== */
-    .container {
-      position: relative;
-      z-index: 1;
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 28px 18px 80px;
-    }
     .hero-banner {
       background: linear-gradient(135deg, #fef3c7 0%, #fffbeb 55%, #ffffff 100%);
-      border: 1px solid #fde68a;
-      border-radius: 22px;
+      border: 1px solid #ecd6a4;
+      border-radius: 20px;
       padding: 32px 28px;
       box-shadow: var(--shadow);
       display: grid;
@@ -558,21 +767,7 @@
       align-items: center;
       margin-bottom: 30px;
     }
-    @media (max-width: 720px) {
-      .hero-banner {
-        grid-template-columns: 1fr;
-        text-align: center;
-        padding: 24px 18px;
-      }
-      .page-inner { padding: 18px 16px 14px; }
-      .cover-portrait { width: 148px; }
-      .cover-title { font-size: 1.55rem; }
-    }
-    .portrait-wrap {
-      position: relative;
-      width: 220px;
-      margin: 0 auto;
-    }
+    .portrait-wrap { position: relative; width: 220px; margin: 0 auto; }
     .portrait-tape {
       position: absolute;
       top: -10px;
@@ -580,29 +775,24 @@
       transform: translateX(-50%) rotate(-3deg);
       width: 82px;
       height: 22px;
-      background: rgba(251, 191, 36, 0.55);
-      border-radius: 3px;
+      background: rgba(235, 198, 126, 0.62);
+      border-radius: 2px;
       z-index: 2;
     }
     .portrait-img {
       width: 100%;
       aspect-ratio: 1 / 1;
       object-fit: cover;
-      border-radius: 16px;
+      border-radius: 14px;
       border: 5px solid #ffffff;
       box-shadow: 0 10px 24px rgba(120, 53, 15, 0.14);
-      animation: gentleFloat 4.5s ease-in-out infinite;
-    }
-    @keyframes gentleFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-5px); }
     }
     .tag-pill {
       display: inline-block;
       background: #fffbeb;
-      border: 1px solid #fcd34d;
+      border: 1px solid #e9c472;
       color: var(--primary-hover);
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
       padding: 4px 12px;
       border-radius: 999px;
@@ -610,16 +800,12 @@
     }
     .hero-title {
       margin: 0 0 8px;
-      font-size: clamp(1.75rem, 3.8vw, 2.35rem);
-      font-weight: 800;
-      color: var(--text);
+      font-size: clamp(1.8rem, 3.8vw, 2.35rem);
+      font-weight: 700;
+      color: var(--ink);
       line-height: 1.25;
     }
-    .hero-sub {
-      margin: 0 0 14px;
-      color: var(--text-sec);
-      font-size: 0.98rem;
-    }
+    .hero-sub { margin: 0 0 14px; color: var(--ink-soft); font-size: 1rem; }
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
@@ -627,7 +813,7 @@
       margin-bottom: 34px;
     }
     .kpi-card {
-      background: var(--surface);
+      background: var(--paper);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px 12px;
@@ -635,74 +821,48 @@
       box-shadow: var(--shadow-sm);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .kpi-card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow);
-      border-color: #fcd34d;
-    }
-    .kpi-val {
-      font-size: 1.55rem;
-      font-weight: 800;
-      color: var(--primary);
-    }
-    .kpi-label {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .kpi-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: #e2b86d; }
+    .kpi-val { font-size: 1.55rem; font-weight: 700; color: var(--primary); }
+    .kpi-label { font-size: 0.84rem; color: var(--ink-muted); margin-top: 2px; }
     .sec-title {
-      font-size: 1.28rem;
-      font-weight: 800;
+      font-size: 1.32rem;
+      font-weight: 700;
       color: var(--primary-hover);
       margin: 34px 0 14px;
       display: flex;
       align-items: center;
       gap: 10px;
     }
-    .sec-title::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: #e7e5e4;
-    }
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
+    .sec-title::after { content: ""; flex: 1; height: 1px; background: #dfd3bf; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .tab-btn {
       padding: 7px 14px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-sec);
-      font-size: 0.85rem;
+      background: var(--paper);
+      color: var(--ink-soft);
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.2s ease;
+      font-family: var(--font-hand);
     }
     .tab-btn:hover { border-color: var(--primary); }
     .tab-btn.active {
       background: var(--primary);
       color: #ffffff;
       border-color: var(--primary);
-      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.22);
+      box-shadow: 0 4px 12px rgba(196, 106, 28, 0.22);
     }
     .warm-card {
-      background: var(--surface);
+      background: var(--paper);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 20px 22px;
       box-shadow: var(--shadow-sm);
-      animation: fadeWarm 0.25s ease;
-    }
-    @keyframes fadeWarm {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
     }
     .exp-list { margin: 0; padding-left: 20px; }
-    .exp-list li { margin-bottom: 10px; color: var(--text); }
+    .exp-list li { margin-bottom: 10px; color: var(--ink); }
     .exp-list strong { color: var(--primary-hover); }
     .projects-grid {
       display: grid;
@@ -710,7 +870,7 @@
       gap: 16px;
     }
     .craft-card {
-      background: var(--surface);
+      background: var(--paper);
       border: 1px solid var(--border);
       border-top: 4px solid var(--primary);
       border-radius: 16px;
@@ -718,19 +878,17 @@
       box-shadow: var(--shadow-sm);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .craft-card:hover {
-      transform: translateY(-4px);
-      box-shadow: var(--shadow);
-    }
-    .craft-card h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--text); }
+    .craft-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .craft-card h3 { margin: 0 0 8px; font-size: 1.08rem; color: var(--ink); }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
     .chip {
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       font-weight: 600;
       padding: 2px 9px;
       border-radius: 999px;
       background: var(--primary-light);
       color: var(--primary-hover);
+      font-family: var(--font-sans);
     }
     .skills-wrap {
       display: grid;
@@ -738,39 +896,39 @@
       gap: 12px;
     }
     .skill-box {
-      background: var(--surface);
+      background: var(--paper);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px 16px;
       box-shadow: var(--shadow-sm);
       transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
     }
-    .skill-box:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow);
-      border-color: #fcd34d;
-    }
-    .skill-box h4 { margin: 0 0 6px; color: var(--primary-hover); font-size: 0.94rem; }
+    .skill-box:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: #e2b86d; }
+    .skill-box h4 { margin: 0 0 6px; color: var(--primary-hover); font-size: 0.96rem; }
     .bio-box {
       background: #fffbeb;
-      border: 1px solid #fde68a;
+      border: 1px solid #ecd6a4;
       border-left: 5px solid var(--primary);
       border-radius: 14px;
       padding: 18px 22px;
-      color: var(--text);
+      color: var(--ink);
     }
     .reveal { opacity: 0; transform: translateY(14px); transition: all 0.55s ease; }
     .reveal.show { opacity: 1; transform: translateY(0); }
 
+    @media (max-width: 760px) {
+      .hero-banner { grid-template-columns: 1fr; text-align: center; padding: 24px 18px; }
+      .notebook-shell { padding: 9px 10px 11px; }
+      .page-inner { padding: 16px 16px 12px; }
+      .polaroid { width: 162px; padding: 8px 8px 20px; }
+      .notebook-title { font-size: 1.55rem; }
+      .date-stamp { width: 58px; height: 58px; font-size: 0.58rem; }
+    }
     @media (hover: none), (pointer: coarse) {
       #cursorAura { display: none; }
     }
     @media (prefers-reduced-motion: reduce) {
-      #cursorAura,
-      .kpi-card::after,
-      .craft-card::after,
-      .skill-box::after { display: none; }
-      .portrait-img, .cover-hint { animation: none; }
+      #cursorAura, .kpi-card::after, .craft-card::after, .skill-box::after { display: none; }
     }
     @media print {
       .nav, #readProgress, #cursorAura, #bookView, .tabs { display: none !important; }
@@ -787,10 +945,10 @@
   <nav class="nav">
     <div class="brand">🏮 小灶私廚｜店小二的手札</div>
     <div class="nav-links">
-      <a href="#experience" data-book-page="2" onclick="handleNavJump(event, '#experience', 2)">本職功夫</a>
-      <a href="#projects" data-book-page="4" onclick="handleNavJump(event, '#projects', 4)">斜槓作品</a>
-      <a href="#skills" data-book-page="5" onclick="handleNavJump(event, '#skills', 5)">拿手工具</a>
-      <a href="#bio" data-book-page="6" onclick="handleNavJump(event, '#bio', 6)">小二的話</a>
+      <a href="#experience" onclick="handleNavJump(event, '#experience', 2)">本職功夫</a>
+      <a href="#projects" onclick="handleNavJump(event, '#projects', 4)">斜槓作品</a>
+      <a href="#skills" onclick="handleNavJump(event, '#skills', 5)">拿手工具</a>
+      <a href="#bio" onclick="handleNavJump(event, '#bio', 6)">小二的話</a>
       <button class="btn btn-mode" id="modeToggleBtn" onclick="toggleReadMode()">📜 切換捲動版</button>
       <button class="btn" onclick="window.print()">🖨️ 存成 PDF</button>
       <a class="btn btn-warm" href="/#/stories">← 回灶下動態</a>
@@ -798,276 +956,305 @@
   </nav>
 
   <!-- ======================================================
-       📖 翻書模式（預設精裝手札）
+       📓 日式文青手作筆記本模式（雙頁攤開精裝手帳，徹底零殘影）
        ====================================================== -->
-  <section id="bookView" aria-label="店小二的手札翻書模式">
-    <div class="book-stage">
-      <div id="flipbook">
-        <!-- Page 1：封面（統一軟頁管線避免與內頁切換殘影，保留精裝燙金視覺） -->
-        <div class="book-page book-cover">
-          <div class="cover-frame">
-            <span class="cover-badge">🏮 小灶私廚 · 數位後場職人誌</span>
-            <div>
-              <img
-                src="https://mqejptrtybejyjzxakuq.supabase.co/storage/v1/object/public/cuisine-assets/xiaoer_cover_v2.jpg"
-                alt="小灶私廚斜槓店小二插畫"
-                class="cover-portrait"
-              />
-              <h1 class="cover-title">店小二的手札</h1>
-              <p class="cover-sub">王韋傑 Jeff Wang · 幕後系統工程師</p>
-              <div class="chips" style="justify-content:center;margin:4px 0 8px;">
-                <span class="chip">🧑‍💻 12+ 年資深工程師</span>
-                <span class="chip">☁️ 雲原生 / AI 協作</span>
-                <span class="chip">🏅 POS 專利申請中</span>
-              </div>
-            </div>
-            <div>
-              <div class="cover-meta" style="margin-bottom:10px;">
-                <span>🕒 更新：2026-12-03 00:22</span>
-                <span>👁️ 累計瀏覽：<strong data-xiaoer-views>--</strong> 次</span>
-              </div>
-              <div class="cover-hint">👉 點擊或拖曳右下角翻開手札</div>
-            </div>
-          </div>
-        </div>
+  <section id="bookView" aria-label="店小二的手札日式筆記本模式">
+    <div class="notebook-desk">
+      <div class="notebook-shell">
+        <div class="bookmark-ribbon" aria-hidden="true"></div>
+        <div class="notebook-pages-wrap">
+          <div id="flipbook">
 
-        <!-- Page 2：個人簡介 & 五大亮眼實績 KPI -->
-        <div class="book-page">
-          <div class="page-inner">
-            <div class="page-head">
-              <span class="page-head-title">☕ 序｜關於店小二</span>
-              <span>卷一 · 簡介與實績</span>
-            </div>
-            <div class="page-body">
-              <h2 class="p-sec-h">王韋傑 Jeff Wang</h2>
-              <p class="p-intro">
-                白天在台灣大哥大守護全台門市 POS 與進銷存系統 12 年；下班換上圍裙，化身小灶私廚的萬能<strong>「店小二」</strong>——從寫這個官網、接訂單通知，到把每道家常菜的故事端上桌，都是用對家人的心意寫出來的。
-              </p>
-              <div class="p-sec-h" style="margin-top:6px;">📊 關鍵量化實績</div>
-              <div class="p-kpi-grid">
-                <div class="p-kpi-card">
-                  <div class="p-kpi-val">12+ 年</div>
-                  <div class="p-kpi-lbl">門市交易系統開發資歷</div>
-                </div>
-                <div class="p-kpi-card">
-                  <div class="p-kpi-val">1,620 分/月</div>
-                  <div class="p-kpi-lbl">DOA 自動化省下工時</div>
-                </div>
-                <div class="p-kpi-card">
-                  <div class="p-kpi-val">33 → 3</div>
-                  <div class="p-kpi-lbl">門市未盤點缺失銳減</div>
-                </div>
-                <div class="p-kpi-card">
-                  <div class="p-kpi-val">30–40%</div>
-                  <div class="p-kpi-lbl">AI + SDD 開發效率提升</div>
-                </div>
-                <div class="p-kpi-card span-2">
-                  <div class="p-kpi-val">1,500+ 件</div>
-                  <div class="p-kpi-lbl">累計穩定交付系統需求單</div>
-                </div>
-              </div>
-            </div>
-            <div class="page-foot">
-              <span>店小二的手札</span>
-              <span>P. 02</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Page 3：本職功夫（上） -->
-        <div class="book-page">
-          <div class="page-inner">
-            <div class="page-head">
-              <span class="page-head-title">🍲 本職功夫（上）</span>
-              <span>台灣大哥大｜2014/08 ～ 迄今</span>
-            </div>
-            <div class="page-body">
-              <div class="p-exp-block">
-                <h4>🧱 老系統翻新熬煮</h4>
-                <ul>
-                  <li><strong>容器化改寫</strong>：主導 POS Report、PriceEngine 改寫為 Spring Boot + openjdk-alpine；Struts2 → Spring MVC 升級強化資安。</li>
-                  <li><strong>CI/CD 與微服務</strong>：導入 Jenkins CI/CD 與自動化測試，以 Docker + Rancher 部署包膜預約／盤點 APP 後端。</li>
-                  <li><strong>自建 Android 盤點 APP</strong>：取代封閉式盤點機，開發 19 支後端服務支援 M+/NT 登入與行動調撥。</li>
-                  <li><strong>瀏覽器汰換 &amp; MAC 導入</strong>：IE → Chrome 改寫 ActiveX 介接；2026/06/30 準時上線 25 間門市雙平台 POS。</li>
-                  <li><strong>現代化規劃</strong>：主導 HPS_BUS 現代化評估，拆分 L0/L1 容器化與 L2/L3 Java 17 重寫路線，並啟動 POS WebSocket 重構。</li>
-                </ul>
-              </div>
-              <div class="p-exp-block" style="margin-bottom:0;">
-                <h4>✨ AI 協作與 SDD</h4>
-                <ul>
-                  <li><strong>SDD 流程導入</strong>：以 AISDLC＋OpenSpec 產出 PRD/FRD/SRD/API/AT，實作 5G SA、Apple 外箱條碼轉換、循環箱管理。</li>
-                  <li><strong>AI 效益量化</strong>：Cursor AI 省約 30–40% 開發時間、50% 文件工時；2026 年累計 81 個 Claude Code session 深度協作。</li>
-                  <li><strong>維運知識庫與小幫手</strong>：AI 分析 HPS 兩百多支程式並建立 POS/MSI 維運小幫手，推廣至其他團隊。</li>
-                  <li><strong>專利申請</strong>：送出「電信業 POS 智慧化價格計算引擎（Price Engine）及方法」專利申請。</li>
-                </ul>
-              </div>
-            </div>
-            <div class="page-foot">
-              <span>卷二 · 企業系統功夫</span>
-              <span>P. 03</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Page 4：本職功夫（下） -->
-        <div class="book-page">
-          <div class="page-inner">
-            <div class="page-head">
-              <span class="page-head-title">🍲 本職功夫（下）</span>
-              <span>營收、自動化與資安</span>
-            </div>
-            <div class="page-body">
-              <div class="p-exp-block">
-                <h4>💰 業務營收與 ESG</h4>
-                <ul>
-                  <li><strong>全區包膜開放</strong>：整合南北供應商預約與拋帳，新增 5 支報表，預估每月增加 100 萬效益。</li>
-                  <li><strong>促銷機制開發</strong>：實作加購、滿額／滿量加購，帶動配件每月營收 200–300 萬。</li>
-                  <li><strong>momo 幣折抵與自動化</strong>：門市折抵、自動對帳及 ERP-FS 月結串接；NP 失敗件退貨自動化月省 450 分鐘。</li>
-                  <li><strong>多元代收 &amp; 循環箱 ESG</strong>：導入悠遊卡、停車費、宅配通、銀聯卡；循環箱年省 70 萬元成本與 91.2 噸碳排。</li>
-                </ul>
-              </div>
-              <div class="p-exp-block">
-                <h4>⚙️ 流程自動化管控</h4>
-                <ul>
-                  <li><strong>DOA 自動移倉</strong>：月省 540 筆人工登記（約 1,620 分鐘）；未盤點缺失 33 → 3 件、未關帳 7 → 1 件。</li>
-                  <li><strong>年盤防弊與月結零出錯</strong>：不樂見行為降至 0 件；批次移倉月約 1,500 件；POS 月結連續 0 出錯、100% 準時。</li>
-                </ul>
-              </div>
-              <div class="p-exp-block" style="margin-bottom:0;">
-                <h4>🛡️ 跨部門與資安守門</h4>
-                <ul>
-                  <li><strong>CCOE &amp; 資安窗口</strong>：推動 Cloud Native 轉型與 GCP 費用盤點；覆核 BUS 15 項靜態弱掃並修補 SQLi/XSS/CSRF。</li>
-                  <li><strong>跨系統整合 &amp; 5G SA</strong>：參與 ERP/GSMBS/PSMS 介接與微樂志工搬遷 GCP；5G SA 準時上線，累計 1,500+ 需求單。</li>
-                </ul>
-              </div>
-            </div>
-            <div class="page-foot">
-              <span>卷二 · 企業系統功夫</span>
-              <span>P. 04</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Page 5：三大手作工坊（Side Projects） -->
-        <div class="book-page">
-          <div class="page-inner">
-            <div class="page-head">
-              <span class="page-head-title">🎨 三大手作工坊</span>
-              <span>卷三 · 斜槓作品集</span>
-            </div>
-            <div class="page-body">
-              <div class="p-proj-card">
-                <h4>🍱 小灶私廚｜全端手作電商官網</h4>
-                <div class="chips" style="margin:4px 0;">
-                  <span class="chip">React (Vercel)</span><span class="chip">Spring Boot (Cloud Run)</span><span class="chip">Supabase</span><span class="chip">LINE / Email</span>
-                </div>
-                <p>正是您現在逛的這個網站！從 0 到 1 打造前後端分離電商：線上訂購、庫存管理、LINE 即時訂單通知，以及後台故事連載進度板與暖黃手繪生圖模板。</p>
-                <div style="margin-top:8px;">
-                  <a class="btn" href="/" style="font-size:0.75rem;padding:4px 10px;">🛒 逛逛小灶首頁</a>
-                </div>
-              </div>
-              <div class="p-proj-card">
-                <h4>🏠 tg-agent-hub｜AI 雙向遙控與實驗室</h4>
-                <div class="chips" style="margin:4px 0;">
-                  <span class="chip">Python</span><span class="chip">SSE 即時串流</span><span class="chip">Telegram</span><span class="chip">Whisper / Gemini</span>
-                </div>
-                <p>替自家打造的 Multi-Agent 遙控中樞：支援 Telegram 語音／PDF／短影音離線轉文字收藏景點、4 層樓像素小人即時監控、多專案 Git 健康週報與加密備份排程。</p>
-              </div>
-              <div class="p-proj-card" style="margin-bottom:0;">
-                <h4>📸 picOrganize｜智慧影像篩選工作台</h4>
-                <div class="chips" style="margin:4px 0;">
-                  <span class="chip">Python</span><span class="chip">FastAPI</span><span class="chip">Pillow</span><span class="chip">1200px WebP</span>
-                </div>
-                <p>將家庭旅遊與料理照片快速整理去重、讀取 EXIF，並在發佈到小灶草稿匣前自動產生 1200px 最佳化 WebP 縮圖快取，手機看圖飛快又省流量。</p>
-              </div>
-            </div>
-            <div class="page-foot">
-              <span>卷三 · 斜槓作品集</span>
-              <span>P. 05</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Page 6：灶台上的常用工具（技術棧） -->
-        <div class="book-page">
-          <div class="page-inner">
-            <div class="page-head">
-              <span class="page-head-title">🧰 灶台上的常用工具</span>
-              <span>卷四 · 技術棧</span>
-            </div>
-            <div class="page-body">
-              <div class="p-skill-card">
-                <h4>⚙️ 程式語言與框架</h4>
-                <div>Java（含 Java 17）、Spring Boot、Spring MVC、Struts2、Python、FastAPI、React、SQL、Android</div>
-              </div>
-              <div class="p-skill-card">
-                <h4>🗄️ 資料庫與儲存</h4>
-                <div>Oracle、MSSQL（含 SSIS 同步）、MySQL、PostgreSQL（Supabase）、SQLite、Firestore</div>
-              </div>
-              <div class="p-skill-card">
-                <h4>☁️ 雲端、DevOps 與整合</h4>
-                <div>Docker、Rancher、Kubernetes、Harbor、ArgoCD、Jenkins CI/CD、Cloud Run、Vercel、GCP、SSE / WebSocket</div>
-              </div>
-              <div class="p-skill-card" style="margin-bottom:0;">
-                <h4>🤖 AI 協作與資安治理</h4>
-                <div>Claude Code、Cursor AI、Gemini API、Multi-Agent、OpenSpec、AISDLC（SDD）、WhiteSource、Checkmarx、ISMS</div>
-              </div>
-            </div>
-            <div class="page-foot">
-              <span>卷四 · 技術棧</span>
-              <span>P. 06</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Page 7：寫在最後：店小二的工程信念 -->
-        <div class="book-page">
-          <div class="page-inner">
-            <div class="page-head">
-              <span class="page-head-title">📝 小二的話</span>
-              <span>卷五 · 工程信念</span>
-            </div>
-            <div class="page-body">
-              <div class="p-letter">
-                <p style="margin-top:0;">
-                  就像燉一鍋老滷不能偷工減料，我在台灣大哥大擔任系統開發工程師 12 年，天天面對全台直營與加盟門市交易，養成了<strong>「系統穩定優先、改善要能量化」</strong>的習慣——無論是 DOA 自動移倉每月省下 1,620 分鐘，或將門市未盤點缺失從 33 件降到 3 件，每個調整都要看得到真實成效。
-                </p>
-                <p style="margin-bottom:0;">
-                  近兩年我把 AI 與 SDD（Spec-Driven Development）帶進團隊建立維運知識庫；下班後則透過小灶私廚官網、自動化攝影整理與 Multi-Agent 小助手，把技術真正化作照顧生活與家人的溫暖工具。
-                </p>
-                <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px;">
-                  <div style="font-size:0.8rem;color:var(--text-sec);">
-                    <div>感謝您翻閱至此 ☕</div>
-                    <div style="margin-top:2px;font-weight:700;color:var(--primary-hover);">— 小灶私廚店小二 · Jeff Wang</div>
+            <!-- Page 1（左頁）：手札扉頁 -->
+            <div class="book-page">
+              <div class="page-inner">
+                <div class="title-page-wrap">
+                  <div class="date-stamp">
+                    <span>小灶手札</span>
+                    <strong>2026.12</strong>
+                    <span>TAIWAN</span>
                   </div>
-                  <div class="seal-stamp">小灶<br />手作</div>
+                  <div class="polaroid">
+                    <div class="washi-tape" style="width:74px;top:-9px;left:50%;transform:translateX(-50%) rotate(-4deg);"></div>
+                    <img
+                      src="https://mqejptrtybejyjzxakuq.supabase.co/storage/v1/object/public/cuisine-assets/xiaoer_cover_v2.jpg"
+                      alt="小灶私廚斜槓店小二插畫"
+                    />
+                    <div class="polaroid-cap">Jeff's Kitchen &amp; Code</div>
+                  </div>
+                  <div>
+                    <h1 class="notebook-title"><span class="hl-amber">店小二的手札</span></h1>
+                    <p class="notebook-sub">王韋傑 Jeff Wang · 小灶私廚幕後工程師</p>
+                    <div class="hand-tags">
+                      <span class="hand-tag">#12年POS系統</span>
+                      <span class="hand-tag">#雲原生AI協作</span>
+                      <span class="hand-tag">#專利申請中</span>
+                    </div>
+                  </div>
+                  <div style="width:100%;">
+                    <div style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:6px;">
+                      🕒 更新：2026-12-03 00:22 · 👁️ 累計翻閱：<strong data-xiaoer-views>--</strong> 次
+                    </div>
+                    <span class="flip-cue">拖曳右頁角或點擊下一頁繼續翻閱 →</span>
+                  </div>
                 </div>
               </div>
             </div>
-            <div class="page-foot">
-              <span>卷五 · 工程信念</span>
-              <span>P. 07</span>
-            </div>
-          </div>
-        </div>
 
-        <!-- Page 8：封底（統一軟頁管線避免第7頁翻至第8頁文字殘留） -->
-        <div class="book-page book-cover">
-          <div class="cover-frame" style="justify-content:center;gap:18px;">
-            <div style="font-size:2.2rem;">🏮</div>
-            <div>
-              <div style="font-family:'Noto Serif TC',serif;font-size:1.35rem;font-weight:900;color:#78350f;letter-spacing:0.08em;">小灶私廚｜數位後場手札</div>
-              <div style="font-size:0.84rem;color:#92400e;margin-top:6px;">以職人火候寫程式，用家常溫度做料理</div>
+            <!-- Page 2（右頁）：序言 & 便利貼實績 KPI -->
+            <div class="book-page">
+              <div class="page-inner">
+                <div class="page-head">
+                  <span class="page-head-title">☕ 序｜關於這本手札</span>
+                  <span class="page-no">No. 02</span>
+                </div>
+                <div class="page-body">
+                  <p style="margin:0 0 12px;font-size:0.9rem;line-height:1.82;">
+                    白天在台灣大哥大守護全台門市 POS 與進銷存系統 12 年；下班換上圍裙，化身小灶私廚的萬能<span class="hl-amber">「店小二」</span>——從寫這個官網、接訂單通知，到把每道家常菜的故事端上桌，都是用對家人的心意寫出來的。
+                  </p>
+                  <div style="font-size:0.9rem;font-weight:700;color:#7c3f12;margin-bottom:4px;">📌 貼在扉頁的五個數字</div>
+                  <div class="sticky-grid">
+                    <div class="sticky-note">
+                      <div class="washi-tape" style="width:46px;height:13px;top:-7px;left:50%;transform:translateX(-50%) rotate(2deg);"></div>
+                      <div class="sticky-val">12+ 年</div>
+                      <div class="sticky-lbl">門市交易系統資歷</div>
+                    </div>
+                    <div class="sticky-note">
+                      <div class="washi-tape sage" style="width:46px;height:13px;top:-7px;left:50%;transform:translateX(-50%) rotate(-3deg);"></div>
+                      <div class="sticky-val">1,620 分/月</div>
+                      <div class="sticky-lbl">DOA 自動化省下工時</div>
+                    </div>
+                    <div class="sticky-note">
+                      <div class="washi-tape rose" style="width:46px;height:13px;top:-7px;left:50%;transform:translateX(-50%) rotate(-2deg);"></div>
+                      <div class="sticky-val">33 → 3 件</div>
+                      <div class="sticky-lbl">門市未盤點缺失銳減</div>
+                    </div>
+                    <div class="sticky-note">
+                      <div class="washi-tape" style="width:46px;height:13px;top:-7px;left:50%;transform:translateX(-50%) rotate(3deg);"></div>
+                      <div class="sticky-val">30–40%</div>
+                      <div class="sticky-lbl">AI + SDD 效率提升</div>
+                    </div>
+                    <div class="sticky-note wide">
+                      <div class="sticky-val">1,500+ 件</div>
+                      <div class="sticky-lbl">累計穩定交付系統需求單 · 月結連續 0 出錯</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="page-foot">
+                  <span>卷一 · 序與實績</span>
+                  <span class="page-no">02</span>
+                </div>
+              </div>
             </div>
-            <div class="cover-meta">
-              <span>🕒 資料最後更新：2026-12-03 00:22</span>
-              <span>👁️ 累計瀏覽：<strong data-xiaoer-views>--</strong> 次</span>
+
+            <!-- Page 3（左頁）：本職功夫（上） -->
+            <div class="book-page">
+              <div class="page-inner">
+                <div class="page-head">
+                  <span class="page-head-title">🍲 本職功夫・上</span>
+                  <span class="page-no">No. 03</span>
+                </div>
+                <div class="page-body">
+                  <div style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:10px;">台灣大哥大｜系統開發工程師（2014/08 ～ 迄今）</div>
+                  <div class="note-sec">
+                    <h4 class="note-sec-title">🧱 <span class="hl-amber">老系統翻新熬煮</span></h4>
+                    <ul class="note-list">
+                      <li><strong>容器化改寫</strong>：主導 POS Report、PriceEngine 改寫為 Spring Boot + openjdk-alpine；Struts2 → Spring MVC 升級強化資安。</li>
+                      <li><strong>CI/CD 與微服務</strong>：導入 Jenkins CI/CD 與自動化測試，以 Docker + Rancher 部署包膜預約／盤點 APP 後端。</li>
+                      <li><strong>自建 Android 盤點 APP</strong>：取代封閉式盤點機，開發 19 支後端服務支援 M+/NT 登入與行動調撥。</li>
+                      <li><strong>雙平台 POS 導入</strong>：IE → Chrome 改寫 ActiveX 介接；2026/06/30 準時上線 25 間門市 Windows／macOS POS。</li>
+                      <li><strong>現代化規劃</strong>：主導 HPS_BUS 現代化評估與 POS WebSocket Java 17 重構。</li>
+                    </ul>
+                  </div>
+                  <div class="note-sec">
+                    <h4 class="note-sec-title">✨ <span class="hl-sage">AI 協作與 SDD</span></h4>
+                    <ul class="note-list">
+                      <li><strong>SDD 流程導入</strong>：以 AISDLC＋OpenSpec 產出規格，實作 5G SA、Apple 外箱條碼轉換、循環箱管理。</li>
+                      <li><strong>AI 效益量化</strong>：Cursor AI 省約 30–40% 開發時間、50% 文件工時；2026 年累計 81 個 Claude Code session。</li>
+                      <li><strong>維運小幫手 &amp; 專利</strong>：建置 POS/MSI 維運知識庫並推廣他隊；送出<span class="hl-rose">智慧化價格計算引擎專利申請</span>。</li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="page-foot">
+                  <span>卷二 · 企業系統筆記</span>
+                  <span class="page-no">03</span>
+                </div>
+              </div>
             </div>
-            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px;">
-              <button class="btn" onclick="flipToPage(0)">↺ 回到封面</button>
-              <a class="btn" href="/">🛒 逛逛小灶首頁</a>
-              <a class="btn btn-warm" href="/#/stories">← 回灶下動態</a>
+
+            <!-- Page 4（右頁）：本職功夫（下） -->
+            <div class="book-page">
+              <div class="page-inner">
+                <div class="page-head">
+                  <span class="page-head-title">🍲 本職功夫・下</span>
+                  <span class="page-no">No. 04</span>
+                </div>
+                <div class="page-body">
+                  <div class="note-sec">
+                    <h4 class="note-sec-title">💰 <span class="hl-amber">業務營收與 ESG</span></h4>
+                    <ul class="note-list">
+                      <li><strong>全區包膜開放</strong>：整合南北供應商預約與拋帳，新增 5 支報表，預估每月增加 <strong>100 萬</strong>效益。</li>
+                      <li><strong>促銷機制開發</strong>：實作加購、滿額／滿量加購，帶動配件每月營收 <strong>200–300 萬</strong>。</li>
+                      <li><strong>momo 幣折抵與自動化</strong>：門市折抵、對帳及 ERP-FS 月結串接；NP 失敗退貨自動化月省 450 分鐘。</li>
+                      <li><strong>多元代收 &amp; 循環箱</strong>：悠遊卡、停車費、宅配通、銀聯卡；循環箱年省 70 萬成本與 91.2 噸碳排。</li>
+                    </ul>
+                  </div>
+                  <div class="note-sec">
+                    <h4 class="note-sec-title">⚙️ <span class="hl-sage">流程自動化管控</span></h4>
+                    <ul class="note-list">
+                      <li><strong>DOA 自動移倉</strong>：月省 540 筆人工（約 1,620 分鐘）；未盤點缺失 33 → 3 件、未關帳 7 → 1 件。</li>
+                      <li><strong>年盤防弊與月結</strong>：不樂見行為降至 0 件；批次移倉月約 1,500 件；POS 月結連續 0 出錯、100% 準時。</li>
+                    </ul>
+                  </div>
+                  <div class="note-sec">
+                    <h4 class="note-sec-title">🛡️ <span class="hl-rose">跨部門與資安守門</span></h4>
+                    <ul class="note-list">
+                      <li><strong>CCOE &amp; 資安窗口</strong>：推動 Cloud Native 轉型與 GCP 費用盤點；覆核 BUS 15 項靜態弱掃並修補 SQLi/XSS/CSRF。</li>
+                      <li><strong>跨系統整合 &amp; 5G SA</strong>：ERP/GSMBS/PSMS 介接與微樂志工搬遷 GCP；5G SA 準時上線，累計 1,500+ 需求單。</li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="page-foot">
+                  <span>卷二 · 企業系統筆記</span>
+                  <span class="page-no">04</span>
+                </div>
+              </div>
             </div>
+
+            <!-- Page 5（左頁）：三大手作工坊（剪貼簿風格） -->
+            <div class="book-page">
+              <div class="page-inner">
+                <div class="page-head">
+                  <span class="page-head-title">🎨 三大手作工坊</span>
+                  <span class="page-no">No. 05</span>
+                </div>
+                <div class="page-body">
+                  <div class="scrap-card">
+                    <div class="washi-tape" style="width:52px;height:14px;top:-7px;right:14px;transform:rotate(4deg);"></div>
+                    <h4>🍱 <span class="hl-amber">小灶私廚</span>｜全端手作電商官網</h4>
+                    <div class="hand-tags" style="justify-content:flex-start;">
+                      <span class="hand-tag">React / Vercel</span>
+                      <span class="hand-tag">Spring Boot / Cloud Run</span>
+                      <span class="hand-tag">Supabase</span>
+                    </div>
+                    <p>從 0 到 1 打造前後端分離電商：線上訂購、庫存管理、LINE 即時通知，以及後台故事連載進度板與暖黃手繪生圖模板。</p>
+                    <div style="margin-top:8px;">
+                      <a class="btn" href="/" style="font-size:0.76rem;padding:4px 10px;">🛒 逛逛小灶首頁</a>
+                    </div>
+                  </div>
+                  <div class="scrap-card">
+                    <div class="washi-tape sage" style="width:52px;height:14px;top:-7px;right:14px;transform:rotate(-3deg);"></div>
+                    <h4>🏠 <span class="hl-sage">tg-agent-hub</span>｜AI 雙向遙控與實驗室</h4>
+                    <div class="hand-tags" style="justify-content:flex-start;">
+                      <span class="hand-tag">Python</span>
+                      <span class="hand-tag">Telegram</span>
+                      <span class="hand-tag">Whisper / Gemini</span>
+                    </div>
+                    <p>替自家打造的 Multi-Agent 遙控中樞：語音／PDF／短影音離線轉文字收藏景點、4 層樓像素小人監控、多專案 Git 健康週報與加密備份。</p>
+                  </div>
+                  <div class="scrap-card" style="margin-bottom:0;">
+                    <div class="washi-tape rose" style="width:52px;height:14px;top:-7px;right:14px;transform:rotate(3deg);"></div>
+                    <h4>📸 <span class="hl-rose">picOrganize</span>｜智慧影像篩選工作台</h4>
+                    <div class="hand-tags" style="justify-content:flex-start;">
+                      <span class="hand-tag">FastAPI</span>
+                      <span class="hand-tag">Pillow</span>
+                      <span class="hand-tag">1200px WebP</span>
+                    </div>
+                    <p>快速整理旅遊與料理照片去重、讀取 EXIF，並在發佈至小灶草稿匣前自動產生最佳化 WebP 縮圖快取。</p>
+                  </div>
+                </div>
+                <div class="page-foot">
+                  <span>卷三 · 斜槓剪貼簿</span>
+                  <span class="page-no">05</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Page 6（右頁）：灶台上的常用工具（技術棧清單） -->
+            <div class="book-page">
+              <div class="page-inner">
+                <div class="page-head">
+                  <span class="page-head-title">🧰 灶台上的常用工具</span>
+                  <span class="page-no">No. 06</span>
+                </div>
+                <div class="page-body">
+                  <div style="font-size:0.8rem;color:var(--ink-muted);margin-bottom:12px;">寫在手帳裡的工具索引（Tool Inventory）</div>
+                  <div class="tool-group">
+                    <h4>☑ 程式語言與框架</h4>
+                    <p>Java（含 Java 17）、Spring Boot、Spring MVC、Struts2、Python、FastAPI、React、SQL、Android</p>
+                  </div>
+                  <div class="tool-group">
+                    <h4>☑ 資料庫與儲存</h4>
+                    <p>Oracle、MSSQL（含 SSIS 同步）、MySQL、PostgreSQL（Supabase）、SQLite、Firestore</p>
+                  </div>
+                  <div class="tool-group">
+                    <h4>☑ 雲端、DevOps 與整合</h4>
+                    <p>Docker、Rancher、Kubernetes、Harbor、ArgoCD、Jenkins CI/CD、Cloud Run、Vercel、GCP、SSE / WebSocket</p>
+                  </div>
+                  <div class="tool-group" style="margin-bottom:0;">
+                    <h4>☑ AI 協作與資安治理</h4>
+                    <p>Claude Code、Cursor AI、Gemini API、Multi-Agent、OpenSpec、AISDLC（SDD）、WhiteSource、Checkmarx、ISMS</p>
+                  </div>
+                </div>
+                <div class="page-foot">
+                  <span>卷四 · 工具索引</span>
+                  <span class="page-no">06</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Page 7（左頁）：寫在最後・信箋橫線頁 -->
+            <div class="book-page ruled-paper">
+              <div class="page-inner">
+                <div class="page-head">
+                  <span class="page-head-title">📝 小二的話</span>
+                  <span class="page-no">No. 07</span>
+                </div>
+                <div class="page-body">
+                  <p class="letter-text">
+                    就像燉一鍋老滷不能偷工減料，我在台灣大哥大擔任系統開發工程師 12 年，天天面對全台直營與加盟門市交易，養成了<span class="hl-amber">「系統穩定優先、改善要能量化」</span>的習慣——無論是 DOA 自動移倉每月省下 1,620 分鐘，或將門市未盤點缺失從 33 件降到 3 件，每個調整都要看得到真實成效。
+                  </p>
+                  <p class="letter-text" style="margin-top:14px;">
+                    近兩年我把 AI 與 SDD（Spec-Driven Development）帶進團隊建立維運知識庫；下班後則透過小灶私廚官網、自動化攝影整理與 Multi-Agent 小助手，把技術真正化作<span class="hl-sage">照顧生活與家人的溫暖工具</span>。
+                  </p>
+                  <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:24px;">
+                    <div style="font-size:0.86rem;color:var(--ink-soft);">
+                      <div>感謝您慢下來翻閱至此 ☕</div>
+                      <div style="margin-top:4px;font-weight:700;color:var(--primary-hover);">— 小灶私廚店小二 · Jeff Wang</div>
+                    </div>
+                    <div class="seal-stamp">小灶<br />手作</div>
+                  </div>
+                </div>
+                <div class="page-foot">
+                  <span>卷五 · 工程信念</span>
+                  <span class="page-no">07</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Page 8（右頁）：手帳後記與訪客印記 -->
+            <div class="book-page">
+              <div class="page-inner">
+                <div class="colophon-wrap">
+                  <div style="font-size:2rem;">🏮</div>
+                  <div class="colophon-box">
+                    <div style="font-size:1.25rem;font-weight:700;color:#4a3320;letter-spacing:0.08em;">小灶私廚｜店小二的手札</div>
+                    <div style="font-size:0.86rem;color:var(--ink-soft);margin-top:6px;">以職人火候寫程式，用家常溫度做料理</div>
+                    <div style="margin:14px 0 6px;border-top:1px dashed #d8c6a6;padding-top:12px;font-size:0.82rem;color:var(--ink-muted);">
+                      <div>🕒 資料最後更新：2026-12-03 00:22</div>
+                      <div style="margin-top:4px;">👁️ 累計翻閱人次：<strong style="color:var(--primary-hover);" data-xiaoer-views>--</strong> 次</div>
+                    </div>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">
+                    <button class="btn" onclick="flipToPage(0)">↺ 翻回扉頁</button>
+                    <a class="btn" href="/">🛒 逛逛小灶首頁</a>
+                    <a class="btn btn-warm" href="/#/stories">← 回灶下動態</a>
+                  </div>
+                  <div style="font-family:var(--font-script);font-size:1.1rem;color:var(--ink-muted);">— Fin —</div>
+                </div>
+              </div>
+            </div>
+
           </div>
         </div>
       </div>
@@ -1075,19 +1262,15 @@
 
     <div class="book-controls">
       <button class="btn" id="prevPageBtn" onclick="flipPrev()">◀ 上一頁</button>
-      <span class="page-indicator" id="pageIndicator">封面 / 共 8 頁</span>
+      <span class="page-indicator" id="pageIndicator">P.01 – 02 / 共 8 頁</span>
       <button class="btn" id="nextPageBtn" onclick="flipNext()">下一頁 ▶</button>
     </div>
 
     <div class="book-toc" id="bookToc">
-      <button class="toc-pill active" data-toc="0" onclick="flipToPage(0)">封面</button>
-      <button class="toc-pill" data-toc="1" onclick="flipToPage(1)">簡介 KPI</button>
-      <button class="toc-pill" data-toc="2" onclick="flipToPage(2)">本職功夫(上)</button>
-      <button class="toc-pill" data-toc="3" onclick="flipToPage(3)">本職功夫(下)</button>
-      <button class="toc-pill" data-toc="4" onclick="flipToPage(4)">手作工坊</button>
-      <button class="toc-pill" data-toc="5" onclick="flipToPage(5)">技術棧</button>
-      <button class="toc-pill" data-toc="6" onclick="flipToPage(6)">小二的話</button>
-      <button class="toc-pill" data-toc="7" onclick="flipToPage(7)">封底</button>
+      <button class="toc-pill active" data-toc="0" onclick="flipToPage(0)">扉頁・簡介</button>
+      <button class="toc-pill" data-toc="2" onclick="flipToPage(2)">本職功夫</button>
+      <button class="toc-pill" data-toc="4" onclick="flipToPage(4)">工坊・工具</button>
+      <button class="toc-pill" data-toc="6" onclick="flipToPage(6)">小二的話・後記</button>
     </div>
   </section>
 
@@ -1115,7 +1298,7 @@
           <span class="chip">☁️ 雲原生 / AI 協作實踐者</span>
           <span class="chip">🏅 POS 價格引擎專利申請中</span>
         </div>
-        <div style="margin-top:0.75rem;font-size:0.82rem;color:var(--text-sec);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;">
+        <div style="margin-top:0.75rem;font-size:0.84rem;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;">
           <span>🕒 資料最後更新：2026-12-03 00:22</span>
           <span>👁️ 累計瀏覽：<strong data-xiaoer-views>--</strong> 次</span>
         </div>
@@ -1165,7 +1348,7 @@
           <div class="chips">
             <span class="chip">React (Vercel)</span><span class="chip">Spring Boot (Cloud Run)</span><span class="chip">Supabase</span><span class="chip">LINE / Email</span>
           </div>
-          <p style="font-size:0.9rem;color:var(--text-sec);margin:0 0 10px;">
+          <p style="font-size:0.9rem;color:var(--ink-soft);margin:0 0 10px;">
             正是您現在逛的這個網站！從 0 到 1 打造前後端分離電商：包含線上訂購、庫存管理、LINE 即時訂單通知，以及後台故事連載進度板與暖黃手繪生圖模板。
           </p>
           <a class="btn" href="/" style="display:inline-block;">🛒 逛逛小灶首頁</a>
@@ -1176,7 +1359,7 @@
           <div class="chips">
             <span class="chip">Python</span><span class="chip">SSE 即時串流</span><span class="chip">Telegram Webhook</span><span class="chip">Whisper / Gemini</span>
           </div>
-          <p style="font-size:0.9rem;color:var(--text-sec);margin:0;">
+          <p style="font-size:0.9rem;color:var(--ink-soft);margin:0;">
             替自家打造的 Multi-Agent 遙控中樞：支援 Telegram 語音/PDF/短影音離線轉文字收藏景點、4 層樓像素小人即時監控、多專案 Git 健康週報與 API 煙霧告警。
           </p>
         </div>
@@ -1186,7 +1369,7 @@
           <div class="chips">
             <span class="chip">Python</span><span class="chip">FastAPI</span><span class="chip">Pillow</span><span class="chip">1200px WebP 快取</span>
           </div>
-          <p style="font-size:0.9rem;color:var(--text-sec);margin:0;">
+          <p style="font-size:0.9rem;color:var(--ink-soft);margin:0;">
             把家庭旅遊與料理照片快速整理去重、讀取 EXIF，並在發佈到小灶草稿匣前自動產生 1200px 最佳化 WebP 縮圖快取，讓手機看圖飛快又省流量。
           </p>
         </div>
@@ -1198,19 +1381,19 @@
       <div class="skills-wrap">
         <div class="skill-box">
           <h4>程式語言與框架</h4>
-          <div style="font-size:0.88rem;color:var(--text-sec);">Java (含 Java 17)、Spring Boot、Spring MVC、Struts2、Python、FastAPI、React、SQL、Android</div>
+          <div style="font-size:0.88rem;color:var(--ink-soft);">Java (含 Java 17)、Spring Boot、Spring MVC、Struts2、Python、FastAPI、React、SQL、Android</div>
         </div>
         <div class="skill-box">
           <h4>資料庫與儲存</h4>
-          <div style="font-size:0.88rem;color:var(--text-sec);">Oracle、MSSQL (含 SSIS 同步)、MySQL、PostgreSQL (Supabase)、SQLite</div>
+          <div style="font-size:0.88rem;color:var(--ink-soft);">Oracle、MSSQL (含 SSIS 同步)、MySQL、PostgreSQL (Supabase)、SQLite</div>
         </div>
         <div class="skill-box">
           <h4>雲端、DevOps 與整合</h4>
-          <div style="font-size:0.88rem;color:var(--text-sec);">Docker、Rancher、Kubernetes、Harbor、ArgoCD、Jenkins CI/CD、Cloud Run、Vercel、GCP、SSE / WebSocket</div>
+          <div style="font-size:0.88rem;color:var(--ink-soft);">Docker、Rancher、Kubernetes、Harbor、ArgoCD、Jenkins CI/CD、Cloud Run、Vercel、GCP、SSE / WebSocket</div>
         </div>
         <div class="skill-box">
           <h4>AI 協作與資安治理</h4>
-          <div style="font-size:0.88rem;color:var(--text-sec);">Claude Code、Cursor AI、Gemini API、Multi-Agent、OpenSpec、AISDLC (SDD)、WhiteSource、Checkmarx、ISMS</div>
+          <div style="font-size:0.88rem;color:var(--ink-soft);">Claude Code、Cursor AI、Gemini API、Multi-Agent、OpenSpec、AISDLC (SDD)、WhiteSource、Checkmarx、ISMS</div>
         </div>
       </div>
     </section>
@@ -1223,7 +1406,7 @@
       </div>
     </section>
 
-    <footer style="text-align:center;margin-top:2.5rem;padding-top:1.2rem;border-top:1px dashed var(--border);font-size:0.82rem;color:var(--text-sec);">
+    <footer style="text-align:center;margin-top:2.5rem;padding-top:1.2rem;border-top:1px dashed var(--border);font-size:0.84rem;color:var(--ink-soft);">
       🏮 小灶私廚數位後場手札 · 資料最後更新：2026-12-03 00:22 · 👁️ 累計瀏覽：<span data-xiaoer-views>--</span> 次
     </footer>
   </main>
@@ -1274,29 +1457,42 @@
       });
     }
 
-    // 2. 擬真翻書引擎（StPageFlip）初始化與雙模式切換
+    // 2. 日式攤開手帳翻書引擎（showCover: false 徹底根除雙頁切單頁殘影）
     let pageFlip = null;
     const TOTAL_PAGES = 8;
+
+    function isPortraitBook() {
+      return pageFlip && pageFlip.getOrientation && pageFlip.getOrientation() === 'portrait';
+    }
 
     function updateBookUI(pageIdx) {
       const indicator = document.getElementById('pageIndicator');
       const prevBtn = document.getElementById('prevPageBtn');
       const nextBtn = document.getElementById('nextPageBtn');
+      const portrait = isPortraitBook();
+
       if (indicator) {
-        if (pageIdx === 0) indicator.textContent = `封面 / 共 ${TOTAL_PAGES} 頁`;
-        else if (pageIdx === TOTAL_PAGES - 1) indicator.textContent = `封底 / 共 ${TOTAL_PAGES} 頁`;
-        else indicator.textContent = `第 ${pageIdx + 1} / ${TOTAL_PAGES} 頁`;
+        if (portrait) {
+          indicator.textContent = `P.${String(pageIdx + 1).padStart(2, '0')} / 共 ${TOTAL_PAGES} 頁`;
+        } else {
+          const left = pageIdx % 2 === 0 ? pageIdx : pageIdx - 1;
+          const right = Math.min(TOTAL_PAGES - 1, left + 1);
+          indicator.textContent = `P.${String(left + 1).padStart(2, '0')} – ${String(right + 1).padStart(2, '0')} / 共 ${TOTAL_PAGES} 頁`;
+        }
       }
       if (prevBtn) prevBtn.disabled = pageIdx <= 0;
-      if (nextBtn) nextBtn.disabled = pageIdx >= TOTAL_PAGES - 1;
+      if (nextBtn) nextBtn.disabled = portrait ? pageIdx >= TOTAL_PAGES - 1 : pageIdx >= TOTAL_PAGES - 2;
 
+      const spreadStart = Math.floor(pageIdx / 2) * 2;
       document.querySelectorAll('#bookToc .toc-pill').forEach(btn => {
         const idx = Number(btn.dataset.toc);
-        btn.classList.toggle('active', idx === pageIdx);
+        btn.classList.toggle('active', idx === spreadStart);
       });
 
       if (progressEl && document.body.classList.contains('mode-book')) {
-        const pct = ((pageIdx + 1) / TOTAL_PAGES) * 100;
+        const pct = portrait
+          ? ((pageIdx + 1) / TOTAL_PAGES) * 100
+          : (Math.min(TOTAL_PAGES, spreadStart + 2) / TOTAL_PAGES) * 100;
         progressEl.style.width = pct.toFixed(2) + '%';
       }
     }
@@ -1304,7 +1500,6 @@
     function initFlipbook() {
       const bookEl = document.getElementById('flipbook');
       if (!bookEl || !window.St || !window.St.PageFlip) {
-        // 若 CDN 無法載入，自動優雅降級為長捲動模式
         setReadMode('scroll');
         return;
       }
@@ -1312,23 +1507,24 @@
 
       const isMobile = window.innerWidth < 820;
       pageFlip = new window.St.PageFlip(bookEl, {
-        width: isMobile ? 350 : 480,
-        height: isMobile ? 540 : 620,
+        width: isMobile ? 345 : 490,
+        height: isMobile ? 545 : 620,
         size: 'stretch',
-        minWidth: 300,
-        maxWidth: 520,
+        minWidth: 295,
+        maxWidth: 530,
         minHeight: 460,
         maxHeight: 650,
-        maxShadowOpacity: 0.35,
-        showCover: true,
+        maxShadowOpacity: 0.28,
+        showCover: false,
         mobileScrollSupport: true,
         usePortrait: true,
-        flippingTime: 680,
+        flippingTime: 650,
         startZIndex: 2
       });
 
       pageFlip.loadFromHTML(bookEl.querySelectorAll('.book-page'));
       pageFlip.on('flip', (e) => updateBookUI(e.data));
+      pageFlip.on('changeOrientation', () => updateBookUI(pageFlip.getCurrentPageIndex()));
       updateBookUI(0);
     }
 
@@ -1355,7 +1551,7 @@
       } else {
         document.body.classList.remove('mode-book');
         document.body.classList.add('mode-scroll');
-        if (btn) btn.textContent = '📖 切換翻書版';
+        if (btn) btn.textContent = '📖 切換手帳版';
         document.querySelectorAll('.reveal').forEach(el => el.classList.add('show'));
         updateScrollProgress();
       }
@@ -1374,7 +1570,6 @@
       }
     }
 
-    // 鍵盤左右鍵翻頁（翻書模式限定）
     document.addEventListener('keydown', (e) => {
       if (!document.body.classList.contains('mode-book') || !pageFlip) return;
       if (e.key === 'ArrowRight') flipNext();
@@ -1457,7 +1652,6 @@
     }
     showExpTab(0, document.querySelector('.tab-btn'));
 
-    // 啟動預設翻書模式
     window.addEventListener('DOMContentLoaded', () => {
       setReadMode('book');
     });
