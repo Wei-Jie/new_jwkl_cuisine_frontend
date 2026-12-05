@@ -26,17 +26,135 @@
       margin: 0;
       font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
       background-color: var(--bg);
-      background-image: radial-gradient(rgba(217, 119, 6, 0.06) 1px, transparent 1px);
-      background-size: 24px 24px;
+      background-image:
+        radial-gradient(920px 440px at 12% -6%, rgba(251, 191, 36, 0.14), transparent 70%),
+        radial-gradient(780px 400px at 88% 6%, rgba(217, 119, 6, 0.08), transparent 68%);
+      background-repeat: no-repeat;
       color: var(--text);
       line-height: 1.7;
       overflow-x: hidden;
     }
-    #emberCanvas {
+    /* 1. 頂部暖金閱讀進度條 */
+    #readProgress {
       position: fixed;
-      inset: 0;
-      z-index: 0;
+      top: 0;
+      left: 0;
+      width: 0%;
+      height: 3px;
+      z-index: 80;
+      background: linear-gradient(90deg, #f59e0b 0%, #d97706 55%, #fbbf24 100%);
+      box-shadow: 0 0 10px rgba(217, 119, 6, 0.42);
+      transition: width 0.08s linear;
       pointer-events: none;
+    }
+    /* 2. 全域游標暖燈柔光（大面積極淡漫射，絕無雜點） */
+    #cursorAura {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 440px;
+      height: 440px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transform: translate3d(-999px, -999px, 0);
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.09) 0%, rgba(251, 191, 36, 0.03) 42%, transparent 72%);
+      transition: opacity 0.35s ease;
+      will-change: transform, opacity;
+    }
+    /* 3. 卡片局部游標柔光 ＋ 暖金微光掃過 */
+    .hero-banner,
+    .kpi-card,
+    .warm-card,
+    .craft-card,
+    .skill-box,
+    .bio-box {
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-banner::before,
+    .kpi-card::before,
+    .warm-card::before,
+    .craft-card::before,
+    .skill-box::before,
+    .bio-box::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      background: radial-gradient(
+        280px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(245, 158, 11, 0.11),
+        transparent 72%
+      );
+      z-index: 0;
+    }
+    .hero-banner:hover::before,
+    .kpi-card:hover::before,
+    .warm-card:hover::before,
+    .craft-card:hover::before,
+    .skill-box:hover::before,
+    .bio-box:hover::before {
+      opacity: 1;
+    }
+    .hero-banner > *,
+    .kpi-card > *,
+    .warm-card > *,
+    .craft-card > *,
+    .skill-box > *,
+    .bio-box > * {
+      position: relative;
+      z-index: 1;
+    }
+    .kpi-card::after,
+    .craft-card::after,
+    .skill-box::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 65%;
+      height: 100%;
+      pointer-events: none;
+      background: linear-gradient(
+        112deg,
+        transparent 0%,
+        rgba(255, 251, 235, 0.55) 48%,
+        rgba(251, 191, 36, 0.18) 54%,
+        transparent 100%
+      );
+      transform: skewX(-18deg);
+      z-index: 2;
+    }
+    .kpi-card:hover::after,
+    .craft-card:hover::after,
+    .skill-box:hover::after {
+      animation: warmShimmer 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes warmShimmer {
+      0% { left: -130%; }
+      100% { left: 165%; }
+    }
+    .skill-box {
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .skill-box:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+      border-color: #fcd34d;
+    }
+    @media (hover: none), (pointer: coarse) {
+      #cursorAura { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #cursorAura,
+      .kpi-card::after,
+      .craft-card::after,
+      .skill-box::after { display: none; }
+      .portrait-img { animation: none; }
     }
     .nav {
       position: sticky;
@@ -310,13 +428,14 @@
     .reveal { opacity: 0; transform: translateY(14px); transition: all 0.55s ease; }
     .reveal.show { opacity: 1; transform: translateY(0); }
     @media print {
-      .nav, #emberCanvas, .tabs { display: none !important; }
+      .nav, #readProgress, #cursorAura, .tabs { display: none !important; }
       body { background: #fff !important; }
     }
   </style>
 </head>
 <body>
-  <canvas id="emberCanvas"></canvas>
+  <div id="readProgress" aria-hidden="true"></div>
+  <div id="cursorAura" aria-hidden="true"></div>
 
   <nav class="nav">
     <div class="brand">🏮 小灶私廚｜店小二的手札</div>
@@ -465,41 +584,51 @@
   </main>
 
   <script>
-    // 1. 柔和暖黃灶火微光粒子（取代冰冷科技線條）
-    const canvas = document.getElementById('emberCanvas');
-    const ctx = canvas.getContext('2d');
-    let embers = [];
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+    // 1. 頂部暖金閱讀進度條 ＋ 游標暖燈柔光（Spotlight Aura）
+    const progressEl = document.getElementById('readProgress');
+    function updateReadProgress() {
+      if (!progressEl) return;
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      progressEl.style.width = pct.toFixed(2) + '%';
     }
-    window.addEventListener('resize', resize);
-    resize();
-    for (let i = 0; i < 28; i++) {
-      embers.push({
-        x: Math.random() * window.innerWidth,
-        y: Math.random() * window.innerHeight,
-        r: 1.5 + Math.random() * 2.8,
-        vy: -0.25 - Math.random() * 0.45,
-        vx: (Math.random() - 0.5) * 0.25,
-        alpha: 0.15 + Math.random() * 0.35,
+    window.addEventListener('scroll', updateReadProgress, { passive: true });
+    window.addEventListener('resize', updateReadProgress, { passive: true });
+    updateReadProgress();
+
+    const auraEl = document.getElementById('cursorAura');
+    const canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (auraEl && canHover) {
+      let auraFrame = null;
+      let targetX = -999;
+      let targetY = -999;
+      window.addEventListener('pointermove', (e) => {
+        targetX = e.clientX - 220;
+        targetY = e.clientY - 220;
+        auraEl.style.opacity = '1';
+        if (!auraFrame) {
+          auraFrame = requestAnimationFrame(() => {
+            auraEl.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+            auraFrame = null;
+          });
+        }
+      }, { passive: true });
+      document.addEventListener('pointerleave', () => {
+        auraEl.style.opacity = '0';
       });
     }
-    function animEmbers() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      embers.forEach(e => {
-        e.x += e.vx;
-        e.y += e.vy;
-        if (e.y < -10) { e.y = canvas.height + 10; e.x = Math.random() * canvas.width; }
-        if (e.x < 0 || e.x > canvas.width) e.vx *= -1;
-        ctx.fillStyle = `rgba(217, 119, 6, ${e.alpha})`;
-        ctx.beginPath();
-        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
-        ctx.fill();
+
+    // 卡片局部游標柔光座標追蹤
+    if (canHover) {
+      document.querySelectorAll('.hero-banner, .kpi-card, .warm-card, .craft-card, .skill-box, .bio-box').forEach(card => {
+        card.addEventListener('pointermove', (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+          card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+        }, { passive: true });
       });
-      requestAnimationFrame(animEmbers);
     }
-    animEmbers();
 
     // 2. 溫馨問候語輪播（取代冰冷終端機）
     const greetings = [
