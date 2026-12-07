@@ -122,7 +122,14 @@ export default function CustomerSPA({ cart, onCartOpen, onAddToCart, minOrderAmo
         fetchData();
     }, []);
 
-    const categories = ['全部', ...new Set(menuData.map(m => m.category).filter(Boolean))];
+    const rawCategories = [...new Set(menuData.map(m => m.category).filter(Boolean))];
+    // 有年菜預購上架時，自動將「年菜預購」排在第一位（全部下架時自動消失）
+    const orderedCategories = rawCategories.sort((a, b) => {
+        if (a === '年菜預購') return -1;
+        if (b === '年菜預購') return 1;
+        return 0;
+    });
+    const categories = ['全部', ...orderedCategories];
     
     useEffect(() => {
         if (categoryFilter !== '全部' && !categories.includes(categoryFilter)) {
@@ -149,6 +156,10 @@ export default function CustomerSPA({ cart, onCartOpen, onAddToCart, minOrderAmo
         ? menuData 
         : menuData.filter(m => m.category === categoryFilter)
     ).sort((a, b) => {
+        // 年菜預購商品優先排在最上方主打，其餘維持料號排序
+        const aCny = a.category === '年菜預購' ? 0 : 1;
+        const bCny = b.category === '年菜預購' ? 0 : 1;
+        if (aCny !== bCny) return aCny - bCny;
         const idA = String(a.product_id || '').trim();
         const idB = String(b.product_id || '').trim();
         return idA.localeCompare(idB);
@@ -198,19 +209,28 @@ export default function CustomerSPA({ cart, onCartOpen, onAddToCart, minOrderAmo
                 </div>
 
                 <div className="scroll-nav" style={{ marginBottom: '16px' }}>
-                    {categories.map(cat => (
-                        <button
-                            key={cat}
-                            className={`scroll-btn ${categoryFilter === cat ? 'active' : ''}`}
-                            onClick={() => setCategoryFilter(cat)}
-                        >
-                            {cat}
-                        </button>
-                    ))}
+                    {categories.map(cat => {
+                        const isCnyCat = cat === '年菜預購';
+                        const isActive = categoryFilter === cat;
+                        return (
+                            <button
+                                key={cat}
+                                className={`scroll-btn ${isActive ? 'active' : ''}`}
+                                onClick={() => setCategoryFilter(cat)}
+                                style={isCnyCat ? (isActive
+                                    ? { background: 'linear-gradient(135deg, #b91c1c, #dc2626)', color: '#fef08a', borderColor: '#b91c1c', fontWeight: '700' }
+                                    : { background: '#fef2f2', color: '#b91c1c', borderColor: '#fca5a5', fontWeight: '700' })
+                                    : undefined}
+                            >
+                                {isCnyCat ? '🏮 年菜預購' : cat}
+                            </button>
+                        );
+                    })}
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
                     {filteredMenu.map(item => {
+                        const isCnyItem = item.category === '年菜預購';
                         const isWeight = String(item.price).includes('*') || String(item.price).includes('重量');
                         const displayPrice = isWeight ? '秤重計價' : `$${item.price}`;
                         const imgUrl = item.image_url || item.imageUrl || 
@@ -220,7 +240,17 @@ export default function CustomerSPA({ cart, onCartOpen, onAddToCart, minOrderAmo
                         const defaultImg = 'https://placehold.jp/24/1a73e8/ffffff/400x300.png?text=小灶私廚%0A精製美食';
 
                         return (
-                            <div className="card" key={item.product_id} style={{ display: 'flex', flexDirection: 'column', padding: '0', overflow: 'hidden' }}>
+                            <div
+                                className="card"
+                                key={item.product_id}
+                                style={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    padding: '0',
+                                    overflow: 'hidden',
+                                    ...(isCnyItem ? { border: '1.5px solid #e6a23c', boxShadow: '0 4px 14px rgba(185, 28, 28, 0.12)' } : {})
+                                }}
+                            >
                                 <div style={{ position: 'relative', paddingTop: '75%', backgroundColor: '#f8f9fa', overflow: 'hidden' }}>
                                     {/* 下層：模糊背景底圖，提供完美無縫漸變環境光暈 */}
                                     <img 
@@ -236,9 +266,17 @@ export default function CustomerSPA({ cart, onCartOpen, onAddToCart, minOrderAmo
                                         style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'contain', padding: '6px', zIndex: 1 }}
                                         onError={(e) => { e.target.onerror = null; e.target.src = defaultImg; }}
                                     />
-                                    <span style={{ position: 'absolute', top: '12px', left: '12px', background: 'rgba(255,255,255,0.95)', padding: '4px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '600', color: 'var(--color-primary)', zIndex: 2 }}>
-                                        {item.category}
+                                    <span style={isCnyItem
+                                        ? { position: 'absolute', top: '12px', left: '12px', background: 'linear-gradient(135deg, #b91c1c, #dc2626)', padding: '4px 11px', borderRadius: '20px', fontSize: '11px', fontWeight: '700', color: '#fef08a', zIndex: 2, boxShadow: '0 2px 6px rgba(185, 28, 28, 0.35)' }
+                                        : { position: 'absolute', top: '12px', left: '12px', background: 'rgba(255,255,255,0.95)', padding: '4px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '600', color: 'var(--color-primary)', zIndex: 2 }
+                                    }>
+                                        {isCnyItem ? '🏮 年菜預購' : item.category}
                                     </span>
+                                    {isCnyItem && (
+                                        <span style={{ position: 'absolute', top: '12px', right: '12px', background: 'rgba(124, 45, 18, 0.9)', padding: '4px 9px', borderRadius: '20px', fontSize: '10.5px', fontWeight: '700', color: '#fde68a', zIndex: 2, letterSpacing: '0.02em' }}>
+                                            過年前出貨
+                                        </span>
+                                    )}
                                 </div>
                                 <div style={{ padding: '16px', display: 'flex', flexGrow: '1', flexDirection: 'column', justifyContent: 'space-between', gap: '12px' }}>
                                     <div>

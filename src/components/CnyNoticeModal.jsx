@@ -85,8 +85,8 @@ export default function CnyNoticeModal() {
 
                 <div className="cny-modal-body">
                     <div className="cny-notice-item">
-                        <div className="cny-notice-heading">📌 備註欄請寫「年菜」</div>
-                        <p>讓我一眼就能幫你把年菜檔期鎖定好，不會跟一般訂單搞混喔！</p>
+                        <div className="cny-notice-heading">📌 請至「🏮 年菜預購」分類選購</div>
+                        <p>請直接點選菜單中的「年菜預購」專區下單，系統會自動幫您標註年菜檔期，不會跟一般訂單搞混喔！（若同時購買常態品項，也歡迎於備註說明是否要過年前一起出貨）</p>
                     </div>
 
                     <div className="cny-notice-item">

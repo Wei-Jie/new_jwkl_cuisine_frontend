@@ -83,6 +83,12 @@ export default function ShoppingCart({
 
     const hasWeightItem = cart.some(item => String(item.price).includes('*') || String(item.price).includes('重量'));
 
+    // 🏮 年菜預購偵測（方案 A：溫柔提醒混買＋自動於備註標註年菜檔期）
+    const isCnyCartItem = (item) => item.category === '年菜預購' || String(item.name || '').includes('年菜預購');
+    const hasCnyItem = cart.some(isCnyCartItem);
+    const hasRegularItem = cart.some(item => !isCnyCartItem(item));
+    const isMixedCnyCart = hasCnyItem && hasRegularItem;
+
     const handleShopClick = () => {
         if (onSectionChange) {
             onSectionChange('menu');
@@ -149,6 +155,13 @@ export default function ShoppingCart({
                 }
             }
 
+            // 方案 A：含年菜預購商品時，自動為備註加上年菜標籤（避免客人漏填）
+            let finalNotes = notes.trim();
+            if (hasCnyItem && !finalNotes.includes('年菜')) {
+                const autoTag = isMixedCnyCart ? '【含年菜預購＋常態商品】' : '【年菜預購】';
+                finalNotes = finalNotes ? `${autoTag} ${finalNotes}` : autoTag;
+            }
+
             // 組裝後端所需的送單 JSON payload
             const orderPayload = {
                 customer_name: name.trim(),
@@ -158,7 +171,7 @@ export default function ShoppingCart({
                 facebook: facebook.trim(),
                 email: email.trim(),
                 delivery_date: "",
-                notes: notes.trim(),
+                notes: finalNotes,
                 amount: totalAmount,
                 ...shippingPayload,
                 items: cart.flatMap(item => {
@@ -256,10 +269,18 @@ export default function ShoppingCart({
                                 <div className="cart-items-list">
                                     {cart.map((item) => {
                                         const displayPrice = String(item.price).includes('*') ? '秤重計價' : `$${item.price}`;
+                                        const itemIsCny = isCnyCartItem(item);
                                         return (
-                                            <div className="cart-item-card" key={item.product_id}>
+                                            <div className="cart-item-card" key={item.product_id} style={itemIsCny ? { borderLeft: '3px solid #b91c1c', background: '#fffbeb' } : undefined}>
                                                 <div className="item-info">
-                                                    <span className="item-name">{item.name}</span>
+                                                    <span className="item-name">
+                                                        {itemIsCny && (
+                                                            <span style={{ display: 'inline-block', marginRight: '6px', padding: '1px 6px', borderRadius: '8px', fontSize: '10px', fontWeight: '700', background: '#b91c1c', color: '#fef08a', verticalAlign: 'middle' }}>
+                                                                🏮 年菜預購
+                                                            </span>
+                                                        )}
+                                                        {item.name}
+                                                    </span>
                                                     <span className="item-price">{displayPrice}</span>
                                                 </div>
                                                 <div className="item-actions">
@@ -298,6 +319,23 @@ export default function ShoppingCart({
                                         {hasWeightItem && <span className="weight-tip"> (未含秤重標的之最終金額)</span>}
                                     </span>
                                 </div>
+
+                                {/* 🏮 年菜預購／混買溫馨提醒（方案 A） */}
+                                {isMixedCnyCart && (
+                                    <div style={{ marginTop: '10px', padding: '11px 13px', borderRadius: '10px', background: '#fffbeb', border: '1.5px solid #d97706', color: '#92400e', fontSize: '12.5px', lineHeight: '1.55' }}>
+                                        <div style={{ fontWeight: '700', color: '#b91c1c', marginBottom: '4px' }}>
+                                            🏮 溫馨提醒：購物車同時包含「年菜預購」與「常態商品」
+                                        </div>
+                                        <div>
+                                            因年菜將於<strong>過年前統一出貨</strong>（宅配於過年前兩週、面交於除夕當週），建議將兩者分開下單；若希望全部改於過年前一起出貨，也請於下方備註說明喔！送單時系統會自動加註【含年菜預購＋常態商品】。
+                                        </div>
+                                    </div>
+                                )}
+                                {hasCnyItem && !isMixedCnyCart && (
+                                    <div style={{ marginTop: '10px', padding: '10px 13px', borderRadius: '10px', background: '#fef2f2', border: '1px solid #fca5a5', color: '#991b1b', fontSize: '12.5px', lineHeight: '1.5' }}>
+                                        🏮 <strong>本筆為年菜預購訂單</strong>（截單日 12/28），送單後系統會自動標註年菜檔期。宅配將於過年前兩週寄出、面交約於除夕當週。
+                                    </div>
+                                )}
                                 
                                 {/* 起訂限額提示已被管理員要求取消 */}
                             </div>
@@ -390,7 +428,7 @@ export default function ShoppingCart({
                                         </label>
                                         <textarea
                                             className="form-control text-area"
-                                            placeholder="若有特殊需求請留言於此..."
+                                            placeholder={isMixedCnyCart ? '若有特殊需求（例如：常態商品是否與年菜一同於過年前出貨）請留言於此...' : '若有特殊需求請留言於此...'}
                                             value={notes}
                                             onChange={(e) => setNotes(e.target.value)}
                                             rows={2}

@@ -99,6 +99,7 @@ export function AddMenuModal({
                             value={newMenuForm.category}
                             onChange={(e) => setNewMenuForm({ ...newMenuForm, category: e.target.value })}
                         >
+                            <option value="年菜預購">🏮 年菜預購</option>
                             <option value="麵食">麵食</option>
                             <option value="小菜">小菜</option>
                             <option value="滷味">滷味</option>
@@ -358,6 +359,7 @@ export function EditMenuModal({
                             value={editingProduct.category || '麵食'}
                             onChange={(e) => setEditingProduct({ ...editingProduct, category: e.target.value })}
                         >
+                            <option value="年菜預購">🏮 年菜預購</option>
                             <option value="麵食">麵食</option>
                             <option value="小菜">小菜</option>
                             <option value="滷味">滷味</option>
