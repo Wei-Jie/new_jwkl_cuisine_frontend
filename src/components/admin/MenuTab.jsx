@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AddMenuModal, EditMenuModal } from './EditMenuModal';
-import { isEmptyValue, parseNoteCost } from '../../utils/helpers';
+import { generateNextProductId, isEmptyValue, parseNoteCost } from '../../utils/helpers';
 
 export default function MenuTab({
     menuList,
@@ -43,7 +43,16 @@ export default function MenuTab({
                 <h3 className="section-title" style={{ margin: 0, borderLeft: 'none', paddingLeft: 0 }}>🥦 菜單品項維護</h3>
                 <button 
                     className="btn btn-primary btn-sm" 
-                    onClick={() => setShowAddMenuModal(true)}
+                    onClick={() => {
+                        const defaultCat = newMenuForm.category || '麵食';
+                        const autoId = generateNextProductId(defaultCat, menuList);
+                        setNewMenuForm(prev => ({
+                            ...prev,
+                            category: defaultCat,
+                            product_id: autoId
+                        }));
+                        setShowAddMenuModal(true);
+                    }}
                     style={{ display: 'flex', alignItems: 'center', gap: '6px', height: '36px', width: 'auto' }}
                 >
                     ➕ 新增菜單商品
@@ -135,6 +144,7 @@ export default function MenuTab({
                 onClose={() => setShowAddMenuModal(false)}
                 newMenuForm={newMenuForm}
                 setNewMenuForm={setNewMenuForm}
+                menuList={menuList}
                 onSubmit={handleAddMenuSubmit}
             />
 

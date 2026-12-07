@@ -317,6 +317,15 @@ export default function AdminPortal() {
                 weightG: m.weightG !== undefined && m.weightG !== null ? m.weightG : (m.weight_g || '')
             }));
             setMenuList(normalized);
+            const allNames = [...new Set(
+                normalized
+                    .filter(m => m.product_id !== 'PROD_DISCOUNT')
+                    .map(m => m.name)
+                    .filter(Boolean)
+            )].sort();
+            if (allNames.length > 0) {
+                setScheduleMenu(allNames);
+            }
         } catch (err) {
             const defaultMenu = [
                 { product_id: 'PROD_001', category: '麵食', name: '30顆裝韭菜玉米水餃', price: '240', min_qty: 1, description: '手工現包韭菜，汁水豐盈，完美爽甜口感。', image_filename: '30顆裝韭菜玉米水餃.jpg', status: '上架' },
@@ -809,9 +818,15 @@ export default function AdminPortal() {
         const fetchMenu = async () => {
             try {
                 const config = { headers: {} };
-                const res = await customFetch('/api/v1/menus', config);
+                // 使用後台完整菜單端點（含已下架商品），確保下架常態商品仍可於排單管理查詢與完成製作
+                const res = await customFetch('/api/v1/menus/all', config);
                 const data = await res.json();
-                const names = [...new Set(data.map(m => m.name).filter(Boolean))].sort();
+                const names = [...new Set(
+                    data
+                        .filter(m => (m.productId || m.product_id) !== 'PROD_DISCOUNT')
+                        .map(m => m.name)
+                        .filter(Boolean)
+                )].sort();
                 setScheduleMenu(names);
             } catch (err) {
                 const mockNames = ['30顆裝韭菜玉米水餃', '30顆裝高麗菜玉米水餃', '60顆裝韭菜玉米水餃', '60顆裝高麗菜玉米水餃', '古早味涼拌花生', '涼拌爽脆海蜇皮', '紅燒肉(滷)', '秘製牛腱'];

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
-import { customFetch } from '../../utils/helpers';
+import { customFetch, generateNextProductId } from '../../utils/helpers';
 
 const compressAndConvertToWebP = (file) => {
     return new Promise((resolve, reject) => {
@@ -68,11 +68,21 @@ export function AddMenuModal({
     onClose,
     newMenuForm,
     setNewMenuForm,
+    menuList = [],
     onSubmit
 }) {
     const [isUploading, setIsUploading] = useState(false);
 
     if (!show) return null;
+
+    const handleCategoryChange = (nextCategory) => {
+        const autoId = generateNextProductId(nextCategory, menuList);
+        setNewMenuForm({
+            ...newMenuForm,
+            category: nextCategory,
+            product_id: autoId
+        });
+    };
 
     return createPortal(
         <div className="modal-overlay">
@@ -83,7 +93,31 @@ export function AddMenuModal({
                 </div>
                 <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '12px' }}>
                     <div className="form-group">
-                        <label className="form-label">商品料號 (如 PROD_009)</label>
+                        <label className="form-label">商品分類（切換分類將自動順編料號）</label>
+                        <select 
+                            className="form-control"
+                            value={newMenuForm.category}
+                            onChange={(e) => handleCategoryChange(e.target.value)}
+                        >
+                            <option value="年菜預購">🏮 年菜預購（CNY_ 順編）</option>
+                            <option value="料理包">料理包（P1 順編）</option>
+                            <option value="麵食">麵食（P2 順編）</option>
+                            <option value="滷味">滷味（P3 順編）</option>
+                            <option value="小菜">小菜（P4 順編）</option>
+                        </select>
+                    </div>
+                    <div className="form-group">
+                        <label className="form-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <span>商品料號 <span style={{ fontSize: '11px', color: '#059669', fontWeight: '600' }}>✨ 已依分類自動順編</span></span>
+                            <button
+                                type="button"
+                                className="btn btn-outline btn-sm"
+                                style={{ padding: '2px 8px', fontSize: '11px', minHeight: '22px', width: 'auto' }}
+                                onClick={() => setNewMenuForm({ ...newMenuForm, product_id: generateNextProductId(newMenuForm.category, menuList) })}
+                            >
+                                🔄 重新順編
+                            </button>
+                        </label>
                         <input 
                             type="text" 
                             className="form-control" 
@@ -91,20 +125,6 @@ export function AddMenuModal({
                             onChange={(e) => setNewMenuForm({ ...newMenuForm, product_id: e.target.value.trim() })}
                             required
                         />
-                    </div>
-                    <div className="form-group">
-                        <label className="form-label">商品分類</label>
-                        <select 
-                            className="form-control"
-                            value={newMenuForm.category}
-                            onChange={(e) => setNewMenuForm({ ...newMenuForm, category: e.target.value })}
-                        >
-                            <option value="年菜預購">🏮 年菜預購</option>
-                            <option value="麵食">麵食</option>
-                            <option value="小菜">小菜</option>
-                            <option value="滷味">滷味</option>
-                            <option value="料理包">料理包</option>
-                        </select>
                     </div>
                     <div className="form-group">
                         <label className="form-label">商品名稱</label>

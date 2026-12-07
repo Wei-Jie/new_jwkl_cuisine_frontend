@@ -30,15 +30,19 @@ export default function CustomerTrack() {
         fetchLineConfig();
     }, []);
 
-    // 載入商品列表以供明細比對名稱與秤重判斷
+    // 載入完整品名對照字典 (含下架品項，確保已下架商品之歷史訂單仍正確顯示中文品名與秤重判斷)
     useEffect(() => {
         const fetchMenu = async () => {
             try {
-                const res = await customFetch('/api/v1/menus');
+                let res = await customFetch('/api/v1/menus/lookup');
+                if (!res.ok) {
+                    res = await customFetch('/api/v1/menus');
+                }
                 if (res.ok) {
                     const data = await res.json();
                     const normalized = data.map(m => ({
                         ...m,
+                        productId: m.productId || m.product_id,
                         product_id: m.productId || m.product_id,
                         image_filename: m.imageFilename || m.image_filename
                     }));

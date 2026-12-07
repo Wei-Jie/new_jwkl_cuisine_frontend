@@ -14,12 +14,16 @@ export default function ReceiptView() {
     useEffect(() => {
         const loadData = async () => {
             try {
-                // 1. 獲取選單項目 (用於顯示商品中文名稱)
-                const menuRes = await customFetch('/api/v1/menus');
+                // 1. 獲取完整品名對照字典 (含下架品項，確保歷史對帳單永遠正確顯示中文品名)
+                let menuRes = await customFetch('/api/v1/menus/lookup');
+                if (!menuRes.ok) {
+                    menuRes = await customFetch('/api/v1/menus');
+                }
                 if (menuRes.ok) {
                     const menus = await menuRes.json();
                     const normalized = menus.map(m => ({
                         ...m,
+                        productId: m.productId || m.product_id,
                         product_id: m.productId || m.product_id
                     }));
                     setMenuList(normalized);
