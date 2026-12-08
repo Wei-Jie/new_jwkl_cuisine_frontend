@@ -1,18 +1,32 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { customFetch, getProductName } from '../utils/helpers';
 
 export default function ReceiptView() {
     const { orderId } = useParams();
+    const [searchParams] = useSearchParams();
+    const sig = searchParams.get('sig') || '';
+
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [data, setData] = useState(null);
     const [menuList, setMenuList] = useState([]);
     const [lineLink, setLineLink] = useState('https://line.me/ti/p/~@072qcqvn'); // 預設使用官方帳號
 
+    // B 方案備援：舊對帳單連結未帶簽章時，以訂購手機後 3 碼解鎖
+    const [needsPhoneVerify, setNeedsPhoneVerify] = useState(false);
+    const [phoneLast3, setPhoneLast3] = useState('');
+    const [verifyError, setVerifyError] = useState('');
+    const [isVerifying, setIsVerifying] = useState(false);
+
     // 取得資料
     useEffect(() => {
         const loadData = async () => {
+            setLoading(true);
+            setError(null);
+            setNeedsPhoneVerify(false);
+            setVerifyError('');
+
             try {
                 // 1. 獲取完整品名對照字典 (含下架品項，確保歷史對帳單永遠正確顯示中文品名)
                 let menuRes = await customFetch('/api/v1/menus/lookup');
@@ -43,8 +57,13 @@ export default function ReceiptView() {
                     console.error("無法獲取 LINE 連結設定", e);
                 }
 
-                // 2. 獲取去識別化後的公開安全對帳單資料
-                const res = await customFetch(`/api/v1/orders/receipt/${encodeURIComponent(orderId)}`);
+                // 2. 獲取去識別化後的公開安全對帳單資料（A 方案：帶簽章 sig 自動直開；未帶簽章則進入 B 方案後 3 碼解鎖）
+                const query = sig ? `?sig=${encodeURIComponent(sig)}` : '';
+                const res = await customFetch(`/api/v1/orders/receipt/${encodeURIComponent(orderId)}${query}`);
+                if (res.status === 401) {
+                    setNeedsPhoneVerify(true);
+                    return;
+                }
                 if (!res.ok) {
                     throw new Error('查無此預約對帳單，請確認網址是否正確！');
                 }
@@ -60,7 +79,40 @@ export default function ReceiptView() {
         if (orderId) {
             loadData();
         }
-    }, [orderId]);
+    }, [orderId, sig]);
+
+    // B 方案提交訂購手機後 3 碼解鎖舊對帳單連結
+    const handleVerifyPhone = async (e) => {
+        e.preventDefault();
+        const digits = phoneLast3.replace(/\D/g, '');
+        if (digits.length !== 3) {
+            setVerifyError('請輸入 3 位數字的訂購手機後 3 碼！');
+            return;
+        }
+        setIsVerifying(true);
+        setVerifyError('');
+        try {
+            const res = await customFetch(
+                `/api/v1/orders/receipt/${encodeURIComponent(orderId)}?phoneLast3=${encodeURIComponent(digits)}`
+            );
+            if (res.status === 429) {
+                setVerifyError('嘗試次數過於頻繁，請一分鐘後再試！');
+                return;
+            }
+            if (!res.ok) {
+                const errBody = await res.json().catch(() => ({}));
+                setVerifyError(errBody.message || '手機後 3 碼驗證不符，請重新確認！');
+                return;
+            }
+            const resData = await res.json();
+            setData(resData);
+            setNeedsPhoneVerify(false);
+        } catch (err) {
+            setVerifyError('網路連線異常，請稍後再試！');
+        } finally {
+            setIsVerifying(false);
+        }
+    };
 
     if (loading) {
         return (
@@ -73,6 +125,76 @@ export default function ReceiptView() {
                         100% { transform: rotate(360deg); }
                     }
                 `}</style>
+            </div>
+        );
+    }
+
+    if (needsPhoneVerify && !data) {
+        return (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', backgroundColor: '#f6f4f0', padding: '20px', fontFamily: '"Helvetica Neue", Helvetica, Arial, "Microsoft JhengHei", sans-serif' }}>
+                <div style={{ maxWidth: '420px', width: '100%', backgroundColor: '#ffffff', borderRadius: '16px', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.06)', border: '1px solid #ece6dc', overflow: 'hidden' }}>
+                    <div style={{ background: 'linear-gradient(135deg, #b45309, #d97706)', padding: '24px 20px', textAlign: 'center', color: '#ffffff' }}>
+                        <div style={{ fontSize: '32px', marginBottom: '6px' }}>🔒</div>
+                        <h2 style={{ margin: 0, fontSize: '20px', letterSpacing: '1px' }}>小灶私廚 · 對帳單隱私保護</h2>
+                        <div style={{ fontSize: '13px', opacity: 0.9, marginTop: '6px' }}>訂單編號：{orderId}</div>
+                    </div>
+                    <form onSubmit={handleVerifyPhone} style={{ padding: '26px 24px', textAlign: 'center' }}>
+                        <p style={{ margin: '0 0 18px 0', color: '#4b5563', fontSize: '14px', lineHeight: 1.6 }}>
+                            為保護顧客個人訂購隱私，請輸入您下單時留存的<strong>手機號碼後 3 碼</strong>解鎖查閱。
+                        </p>
+                        <input
+                            type="tel"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                            maxLength={3}
+                            placeholder="例如：678"
+                            value={phoneLast3}
+                            onChange={(e) => {
+                                setPhoneLast3(e.target.value.replace(/\D/g, '').slice(0, 3));
+                                setVerifyError('');
+                            }}
+                            autoFocus
+                            style={{
+                                width: '180px',
+                                padding: '12px 16px',
+                                fontSize: '24px',
+                                fontWeight: 'bold',
+                                letterSpacing: '8px',
+                                textAlign: 'center',
+                                borderRadius: '10px',
+                                border: '2px solid #e5e7eb',
+                                outline: 'none',
+                                color: '#1f2937',
+                                marginBottom: '12px'
+                            }}
+                        />
+                        {verifyError && (
+                            <div style={{ color: '#dc2626', fontSize: '13px', fontWeight: 'bold', marginBottom: '12px' }}>
+                                ⚠️ {verifyError}
+                            </div>
+                        )}
+                        <div>
+                            <button
+                                type="submit"
+                                disabled={isVerifying || phoneLast3.length !== 3}
+                                style={{
+                                    width: '100%',
+                                    padding: '12px 20px',
+                                    backgroundColor: phoneLast3.length === 3 ? '#b45309' : '#d1d5db',
+                                    color: '#ffffff',
+                                    border: 'none',
+                                    borderRadius: '10px',
+                                    fontSize: '15px',
+                                    fontWeight: 'bold',
+                                    cursor: phoneLast3.length === 3 && !isVerifying ? 'pointer' : 'not-allowed',
+                                    transition: 'background-color 0.2s'
+                                }}
+                            >
+                                {isVerifying ? '驗證中...' : '確認解鎖對帳單'}
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
         );
     }

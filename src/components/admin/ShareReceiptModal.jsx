@@ -1,24 +1,74 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { getProductName } from '../../utils/helpers';
+import { customFetch, getProductName } from '../../utils/helpers';
 
 export default function ShareReceiptModal({ isOpen, onClose, order, orderItems, menuList }) {
     const canvasRef = useRef(null);
+    const [receiptSig, setReceiptSig] = useState('');
+
+    const rawOrderId = order ? (order.order_id || order.orderId) : '';
+
+    // 開啟對帳單分享彈窗時，自動向後端取得本筆訂單的 HMAC 短簽章（A 方案：客人點開直接看免輸密碼）
+    useEffect(() => {
+        let active = true;
+        if (!isOpen || !rawOrderId) {
+            setReceiptSig('');
+            return;
+        }
+        setReceiptSig('');
+        (async () => {
+            try {
+                const res = await customFetch(`/api/v1/orders/receipt/${encodeURIComponent(rawOrderId)}/token`);
+                if (res.ok && active) {
+                    const data = await res.json();
+                    if (data && data.sig) {
+                        setReceiptSig(data.sig);
+                    }
+                }
+            } catch (err) {
+                console.error('取得對帳單簽章失敗:', err);
+            }
+        })();
+        return () => { active = false; };
+    }, [isOpen, rawOrderId]);
 
     if (!isOpen || !order) return null;
 
-    const orderId = order.order_id || order.orderId;
+    const orderId = rawOrderId;
     const customerName = order.customer_name || order.customerName;
     const phone = order.phone;
     const orderDate = order.order_date || order.orderDate;
     const notes = order.notes || '';
     const totalAmount = order.amount || 0;
 
+    // 確保複製時一定拿到帶簽章的安全連結
+    const ensureReceiptSig = async () => {
+        if (receiptSig) return receiptSig;
+        try {
+            const res = await customFetch(`/api/v1/orders/receipt/${encodeURIComponent(orderId)}/token`);
+            if (res.ok) {
+                const data = await res.json();
+                if (data && data.sig) {
+                    setReceiptSig(data.sig);
+                    return data.sig;
+                }
+            }
+        } catch (err) {
+            console.error('即時取得對帳單簽章失敗:', err);
+        }
+        return '';
+    };
+
+    const buildReceiptUrl = (sigVal) => {
+        const base = `${window.location.origin}/#/receipt/${encodeURIComponent(orderId)}`;
+        return sigVal ? `${base}?sig=${encodeURIComponent(sigVal)}` : base;
+    };
+
     // 取得明細
     const items = orderItems.filter(oi => oi.orderId === orderId || oi.order_id === orderId);
 
     // LINE 文字格式化生成
-    const generateLineText = () => {
+    const generateLineText = (sigVal = receiptSig) => {
         let text = `🥘【小灶私廚】預約明細通知！🎉\n`;
         text += `=========================\n`;
         text += ` 訂單號碼：${orderId}\n`;
@@ -54,7 +104,7 @@ export default function ShareReceiptModal({ isOpen, onClose, order, orderItems, 
         if (notes.trim()) text += ` 📝 備註事項：${notes.trim()}\n`;
         text += `=========================\n`;
         text += `🔗 線上對帳單隨時查：\n`;
-        text += `${window.location.origin}/#/receipt/${orderId}\n`;
+        text += `${buildReceiptUrl(sigVal)}\n`;
         text += `感謝您的訂購，期待為您服務！👩‍🍳`;
         return text;
     };
@@ -62,7 +112,8 @@ export default function ShareReceiptModal({ isOpen, onClose, order, orderItems, 
     // 複製 LINE 文字
     const handleCopyText = async () => {
         try {
-            await navigator.clipboard.writeText(generateLineText());
+            const sigVal = await ensureReceiptSig();
+            await navigator.clipboard.writeText(generateLineText(sigVal));
             alert('📋 LINE 文字明細複製成功！可以直接貼上傳送給客戶囉！');
         } catch (err) {
             alert('複製失敗，請手動複製文字區內容。');
@@ -72,9 +123,10 @@ export default function ShareReceiptModal({ isOpen, onClose, order, orderItems, 
     // 複製網址
     const handleCopyUrl = async () => {
         try {
-            const url = `${window.location.origin}/#/receipt/${orderId}`;
+            const sigVal = await ensureReceiptSig();
+            const url = buildReceiptUrl(sigVal);
             await navigator.clipboard.writeText(url);
-            alert('🔗 線上對帳單連結複製成功！');
+            alert('🔗 線上對帳單安全連結複製成功！');
         } catch (err) {
             alert('複製網址失敗');
         }
