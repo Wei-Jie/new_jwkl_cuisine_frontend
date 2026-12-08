@@ -26,3 +26,10 @@ dist-ssr
 # Backup and temp files
 *.bak
 *.temp
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+!.env.production
+!.env.development

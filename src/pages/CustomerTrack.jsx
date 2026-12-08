@@ -65,7 +65,7 @@ export default function CustomerTrack() {
 
         setIsLoading(true);
         try {
-            const res = await customFetch(`/api/v1/orders/track?phone=${phone}&orderId=${orderId}`);
+            const res = await customFetch(`/api/v1/orders/track?phone=${encodeURIComponent(phone)}&orderId=${encodeURIComponent(orderId)}`);
             if (res.ok) {
                 const data = await res.json();
                 const orderObj = data.order || {};

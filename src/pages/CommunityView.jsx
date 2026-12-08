@@ -267,14 +267,14 @@ export default function CommunityView() {
         const title = selectedPost.title || (selectedPost.category === 'STORY' ? '日常隨筆' : '灶下動態');
         const text = `【小灶私廚】分享一篇溫暖的動態：${title}\n${shareUrl}`;
         const lineUrl = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(text)}`;
-        window.open(lineUrl, '_blank');
+        window.open(lineUrl, '_blank', 'noopener,noreferrer');
     };
 
     const handleShareToFb = (e) => {
         e.stopPropagation();
         const shareUrl = getShareUrl();
         const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
-        window.open(fbUrl, '_blank');
+        window.open(fbUrl, '_blank', 'noopener,noreferrer');
     };
 
     // 4. 發言功能

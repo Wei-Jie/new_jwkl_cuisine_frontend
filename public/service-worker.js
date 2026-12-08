@@ -31,9 +31,19 @@ self.addEventListener('push', function(event) {
 self.addEventListener('notificationclick', function(event) {
   event.notification.close();
   
-  const clickAction = event.notification.data && event.notification.data.click_action
-    ? event.notification.data.click_action
+  const rawAction = event.notification.data && event.notification.data.click_action
+    ? String(event.notification.data.click_action)
     : '/#/admin-portal-xyz';
+  // 僅允許站內相對路徑或同源網址，防範開放重導向
+  let clickAction = '/#/admin-portal-xyz';
+  try {
+    const resolved = new URL(rawAction, self.location.origin);
+    if (resolved.origin === self.location.origin) {
+      clickAction = resolved.pathname + resolved.search + resolved.hash;
+    }
+  } catch (e) {
+    clickAction = '/#/admin-portal-xyz';
+  }
     
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(clientList) {

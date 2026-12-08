@@ -13,7 +13,7 @@ import InventoryTab from '../components/admin/InventoryTab';
 import ConfigsTab from '../components/admin/ConfigsTab';
 import CommunityTab from '../components/admin/CommunityTab';
 
-export default function AdminPortal() {
+function AdminPortalInner() {
     const [activeTab, setActiveTab] = useState('orders'); // 'orders', 'schedules', 'menu', 'expenses', 'analytics', 'inventory', 'configs', 'community'
 
     // ==========================================
@@ -1746,8 +1746,7 @@ export default function AdminPortal() {
     };
 
     return (
-        <SitePasswordGate>
-            <div className="main-layout container animate-fade-in" style={{ paddingTop: '8px' }}>
+        <div className="main-layout container animate-fade-in" style={{ paddingTop: '8px' }}>
                 <div className="card-header-row" style={{ margin: '16px 0' }}>
                     <h2>🍳 小灶私廚 - 後台管理控制台</h2>
                 </div>
@@ -1982,6 +1981,13 @@ export default function AdminPortal() {
                     <CommunityTab />
                 )}
             </div>
+    );
+}
+
+export default function AdminPortal() {
+    return (
+        <SitePasswordGate>
+            <AdminPortalInner />
         </SitePasswordGate>
     );
 }

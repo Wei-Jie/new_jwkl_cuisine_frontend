@@ -44,7 +44,7 @@ export default function ReceiptView() {
                 }
 
                 // 2. 獲取去識別化後的公開安全對帳單資料
-                const res = await customFetch(`/api/v1/orders/receipt/${orderId}`);
+                const res = await customFetch(`/api/v1/orders/receipt/${encodeURIComponent(orderId)}`);
                 if (!res.ok) {
                     throw new Error('查無此預約對帳單，請確認網址是否正確！');
                 }
