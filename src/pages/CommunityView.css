@@ -591,7 +591,7 @@
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 24px;
+  padding: 24px 24px 40px;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -956,9 +956,9 @@
 
   .lightbox-left {
     flex: 0 0 auto;
-    height: 26vh;
-    min-height: 140px;
-    max-height: 220px;
+    height: 24vh;
+    min-height: 120px;
+    max-height: 190px;
     border-right: none;
     border-bottom: 1px solid var(--color-border);
   }
@@ -968,11 +968,13 @@
     font-size: 16px;
   }
 
+  /* 行動端將標題、內文、留言表單整合於單一捲動流，取消底部固定留言框佔用閱讀視野 */
   .lightbox-right {
     flex: 1 1 auto;
     min-height: 0;
     height: auto;
-    overflow: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .lightbox-header {
@@ -996,7 +998,9 @@
   }
 
   .lightbox-body-scroll {
-    padding: 14px 16px;
+    flex: 0 0 auto;
+    overflow-y: visible;
+    padding: 14px 16px 32px;
     gap: 16px;
   }
 
@@ -1005,7 +1009,7 @@
   }
 
   .comment-form-panel {
-    padding: 10px 12px;
+    padding: 14px 12px 24px;
   }
 
   .comment-input-author {
