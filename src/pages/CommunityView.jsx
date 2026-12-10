@@ -21,6 +21,8 @@ export default function CommunityView() {
     const [selectedPost, setSelectedPost] = useState(null);
     const [comments, setComments] = useState([]);
     const [isCommentsLoading, setIsCommentsLoading] = useState(false);
+    const [commentsError, setCommentsError] = useState('');
+    const [commentsReloadKey, setCommentsReloadKey] = useState(0);
     const [currentImgIndex, setCurrentImgIndex] = useState(0); // 隨筆多圖輪播 Index
     
     // 防刷與分享狀態
@@ -113,22 +115,33 @@ export default function CommunityView() {
         fetchPosts();
     }, [activeCategory, configs.ENABLE_COMMUNITY_ZONE]);
 
-    // 3. 當選中文章時載入其留言列表
+    // 3. 當選中文章 ID 變更時載入其留言列表（避免瀏覽次數更新觸發重複重載，並加入逾時保護）
+    const selectedPostId = selectedPost?.id ?? null;
     useEffect(() => {
-        if (!selectedPost) {
+        if (!selectedPostId) {
             setComments([]);
+            setCommentsError('');
+            setIsCommentsLoading(false);
             return;
         }
         setCurrentImgIndex(0); // 每次切換文章時，重設圖片輪播 Index 到第一張
         setIsEditingPost(false);
 
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 12000);
+        let isActive = true;
+
         const fetchComments = async () => {
             setIsCommentsLoading(true);
+            setCommentsError('');
             try {
-                const res = await customFetch(`/api/v1/comments/post/${selectedPost.id}`);
+                const res = await customFetch(`/api/v1/comments/post/${selectedPostId}`, {
+                    signal: controller.signal
+                });
+                if (!isActive) return;
                 if (res.ok) {
                     const data = await res.json();
-                    const normalized = data.map(c => ({
+                    const normalized = (Array.isArray(data) ? data : []).map(c => ({
                         ...c,
                         author: c.nickName || c.nick_name || c.author || '匿名顧客',
                         content: c.commentText || c.comment_text || c.content || '',
@@ -136,22 +149,36 @@ export default function CommunityView() {
                         created_at: c.createdAt || c.created_at
                     }));
                     setComments(normalized);
+                } else {
+                    setComments([]);
+                    setCommentsError('留言暫時無法載入，請稍後再試');
                 }
             } catch (err) {
+                if (!isActive) return;
                 console.error("載入留言失敗", err);
+                setComments([]);
+                setCommentsError(err.name === 'AbortError' ? '伺服器喚醒較慢，請點此重新載入留言' : '留言載入失敗，請檢查網路後重試');
             } finally {
-                setIsCommentsLoading(false);
+                clearTimeout(timeoutId);
+                if (isActive) {
+                    setIsCommentsLoading(false);
+                }
             }
         };
 
         fetchComments();
-    }, [selectedPost]);
+        return () => {
+            isActive = false;
+            clearTimeout(timeoutId);
+            controller.abort();
+        };
+    }, [selectedPostId, commentsReloadKey]);
 
     // 3.5 瀏覽次數非同步累加與即時更新
     useEffect(() => {
-        if (!selectedPost) return;
+        if (!selectedPostId) return;
         
-        const postId = selectedPost.id;
+        const postId = selectedPostId;
         if (!viewedPostIds.has(postId)) {
             const incrementView = async () => {
                 try {
@@ -181,7 +208,7 @@ export default function CommunityView() {
             };
             incrementView();
         }
-    }, [selectedPost, viewedPostIds]);
+    }, [selectedPostId, viewedPostIds]);
 
     // 3.6 偵測網址參數以自動開啟指定文章燈箱
     useEffect(() => {
@@ -609,8 +636,10 @@ export default function CommunityView() {
                         {activeCategory === 'STORY' && (
                             <div className="stories-grid">
                                 {posts.map(post => {
-                                    const images = post.coverImageUrl ? post.coverImageUrl.split(',') : [];
+                                    const images = post.coverImageUrl ? post.coverImageUrl.split(',').filter(Boolean) : [];
                                     const hasMultipleImages = images.length > 1;
+                                    const trimmedContent = (post.content || '').replace(/\s+/g, ' ').trim();
+                                    const displayTitle = (post.title || '').trim() || (trimmedContent ? (trimmedContent.slice(0, 18) + (trimmedContent.length > 18 ? '…' : '')) : '日常隨筆');
                                     return (
                                         <div 
                                             key={post.id} 
@@ -622,7 +651,7 @@ export default function CommunityView() {
                                                     <div className="story-image-wrap">
                                                         <img 
                                                             src={images[0]} 
-                                                            alt="日常隨筆" 
+                                                            alt={displayTitle} 
                                                             className="story-grid-image"
                                                             loading="lazy"
                                                         />
@@ -632,20 +661,26 @@ export default function CommunityView() {
                                                             </div>
                                                         )}
                                                     </div>
-                                                    <div className="story-grid-meta">
-                                                        <span className="story-meta-author">✍️ 闆娘隨筆</span>
-                                                        <div className="story-meta-stats">
-                                                            <span className="story-meta-views">👁️ {post.views || 0}</span>
-                                                            <span className="story-meta-date">{formatDateTime(post.createdAt).split(' ')[0]}</span>
+                                                    <div className="story-card-body">
+                                                        <h3 className="story-card-title" title={displayTitle}>{displayTitle}</h3>
+                                                        <div className="story-grid-meta">
+                                                            <span className="story-meta-author">✍️ 闆娘隨筆</span>
+                                                            <div className="story-meta-stats">
+                                                                <span className="story-meta-views">👁️ {post.views || 0}</span>
+                                                                <span className="story-meta-date">{formatDateTime(post.createdAt).split(' ')[0]}</span>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
                                             ) : (
                                                 <div className="story-text-card">
-                                                    <div className="story-text-preview">{post.content}</div>
+                                                    <div>
+                                                        <h3 className="story-text-title">{displayTitle}</h3>
+                                                        <div className="story-text-preview">{post.content}</div>
+                                                    </div>
                                                     <div className="story-text-meta">
-                                                        <span>✍️ 闆娘隨筆</span>
-                                                        <span style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                                        <span className="story-meta-author">✍️ 闆娘隨筆</span>
+                                                        <span className="story-meta-stats">
                                                             <span>👁️ {post.views || 0}</span>
                                                             <span>{formatDateTime(post.createdAt).split(' ')[0]}</span>
                                                         </span>
@@ -916,22 +951,22 @@ export default function CommunityView() {
                                                     {renderContentWithImages(selectedPost.content)}
                                                 </div>
 
-                                                {/* 故事連載專屬的章節導航 */}
-                                                {selectedPost.category === 'SERIAL' && (
-                                                    <div className="serial-navigation">
+                                                {/* 故事連載或行動版上一篇／下一篇導航 */}
+                                                {(selectedPost.category === 'SERIAL' || hasPrev || hasNext) && (
+                                                    <div className={`serial-navigation ${selectedPost.category !== 'SERIAL' ? 'mobile-post-nav' : ''}`}>
                                                         <button 
                                                             className="serial-nav-btn"
                                                             onClick={handlePrevPost}
                                                             disabled={!hasPrev}
                                                         >
-                                                            👈 上一章
+                                                            👈 {selectedPost.category === 'SERIAL' ? '上一章' : '上一篇'}
                                                         </button>
                                                         <button 
                                                             className="serial-nav-btn"
                                                             onClick={handleNextPost}
                                                             disabled={!hasNext}
                                                         >
-                                                            下一章 👉
+                                                            {selectedPost.category === 'SERIAL' ? '下一章' : '下一篇'} 👉
                                                         </button>
                                                     </div>
                                                 )}
@@ -962,6 +997,18 @@ export default function CommunityView() {
                                                     {isCommentsLoading ? (
                                                         <div style={{ textAlign: 'center', padding: '16px', fontSize: '13px', color: 'var(--color-text-secondary)' }}>
                                                             載入留言中...
+                                                        </div>
+                                                    ) : commentsError ? (
+                                                        <div className="no-comments">
+                                                            <div>{commentsError}</div>
+                                                            <button
+                                                                type="button"
+                                                                className="serial-nav-btn"
+                                                                style={{ marginTop: '10px', flex: 'none', padding: '6px 14px' }}
+                                                                onClick={() => setCommentsReloadKey(k => k + 1)}
+                                                            >
+                                                                🔄 重新載入留言
+                                                            </button>
                                                         </div>
                                                     ) : comments.length === 0 ? (
                                                         <div className="no-comments">
