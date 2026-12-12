@@ -19,6 +19,22 @@ export const COMIC_EPISODES = [
         trackingPostId: 29, // 後端 COMIC 分類獨立計數紀錄 ID（用於持久化累加與顯示瀏覽次數）
         relatedPostId: 6, // 對應「小灶故事」第 1 章《小灶私廚-前言》（若未來新漫畫無對應文字故事，填 null 即可）
     },
+    {
+        id: 'ep02',
+        episodeNum: 2,
+        title: '媽媽的水餃',
+        subtitle: '無論走到哪裡，還是媽媽的味道最無敵啊…',
+        summary: '晚上八點準備打烊前，剛從台中出差搭高鐵趕回來的年輕上班族推開了店門。一碗滷肉飯、小菜配十顆熱騰騰的手工高麗菜水餃，勾起北漂遊子對媽媽拿手水餃的思念，也替滿腹委屈找到溫柔的出口。',
+        cover: '/comics/ep02/cover.webp',
+        pages: [
+            '/comics/ep02/page1.webp',
+            '/comics/ep02/page2.webp',
+            '/comics/ep02/page3.webp',
+        ],
+        publishedDate: '2026-12-12',
+        trackingPostId: 30, // 後端 COMIC 分類獨立計數紀錄 ID（第 2 話）
+        relatedPostId: 9, // 對應「小灶故事」第 2 章《媽媽的水餃》
+    },
 ];
 
 /**
