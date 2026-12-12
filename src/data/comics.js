@@ -1,0 +1,29 @@
+/**
+ * 小灶漫畫專屬章節清單（模組化設定檔）
+ * 未來新增 EP02～EP17 時，只需將 1600px WebP 放進 public/comics/epXX/ 並在此陣列新增一筆物件即可自動上架。
+ */
+export const COMIC_EPISODES = [
+    {
+        id: 'ep01',
+        episodeNum: 1,
+        title: '小灶私廚－前言',
+        subtitle: '在冷漠忙碌的城市裡，為你留著一盞暖黃燈火的小角落',
+        summary: '在新北市新店區的街邊，藏著一間暖黃燈光、原木桌椅的小餐飲店。手工水餃、餛飩、油潑辣子與慢火老滷味，伴隨每一個忙碌的夜晚，替過路旅人與鄰居端上一碗熱騰騰的慰藉。',
+        cover: '/comics/ep01/cover.webp',
+        pages: [
+            '/comics/ep01/page1.webp',
+            '/comics/ep01/page2.webp',
+            '/comics/ep01/page3.webp',
+        ],
+        publishedDate: '2026-12-12',
+        relatedPostId: 6, // 對應「小灶故事」第 1 章《小灶私廚-前言》（若未來新漫畫無對應文字故事，填 null 即可）
+    },
+];
+
+/**
+ * 依據文字故事 ID 查找是否已有對應漫畫話次
+ */
+export function findComicByPostId(postId) {
+    if (!postId) return null;
+    return COMIC_EPISODES.find((ep) => ep.relatedPostId === postId) || null;
+}

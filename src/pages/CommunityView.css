@@ -1453,3 +1453,497 @@
   cursor: not-allowed;
 }
 
+/* ========================================================
+   8. 小灶漫畫頻道與 Webtoon 滿寬直滑閱讀器
+   ======================================================== */
+
+.serial-card-tags-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.serial-card-tags-row .serial-chapter-tag {
+  margin-bottom: 0;
+}
+
+.serial-comic-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #b45309;
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border: 1px solid #f59e0b;
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.serial-comic-chip:hover {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(217, 119, 6, 0.25);
+}
+
+.lightbox-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.comic-section {
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.comic-intro-banner {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border: 1px solid #fde68a;
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.comic-intro-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  color: #b45309;
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 1px solid #fcd34d;
+  padding: 3px 12px;
+  border-radius: 999px;
+  letter-spacing: 0.5px;
+}
+
+.comic-intro-banner p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.comic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+}
+
+.comic-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+
+.comic-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow);
+}
+
+.comic-card-cover-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background-color: #1e1b18;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.comic-card-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s ease;
+}
+
+.comic-card:hover .comic-card-cover {
+  transform: scale(1.04);
+}
+
+.comic-ep-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(217, 119, 6, 0.92);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.comic-pages-badge {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.comic-card-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.comic-card-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--color-text);
+  line-height: 1.35;
+}
+
+.comic-card-subtitle {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--color-primary-hover);
+}
+
+.comic-card-summary {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1;
+}
+
+.comic-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--color-border);
+}
+
+.comic-card-date {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.comic-read-cta {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+/* 專屬 Webtoon 滿寬直滑漫畫閱讀器 Modal */
+.comic-reader-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 13, 12, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.comic-reader-modal {
+  width: 100%;
+  max-width: 860px;
+  height: 94dvh;
+  background-color: #1a1715;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.comic-reader-topbar {
+  flex-shrink: 0;
+  background-color: rgba(28, 24, 21, 0.96);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: 5;
+}
+
+.comic-reader-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.comic-reader-ep-pill {
+  flex-shrink: 0;
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.comic-reader-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #fafaf9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.comic-reader-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.comic-reader-story-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background-color: rgba(254, 243, 199, 0.14);
+  color: #fde68a;
+  border: 1px solid rgba(253, 230, 138, 0.35);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.comic-reader-story-btn:hover {
+  background-color: #d97706;
+  border-color: #d97706;
+  color: #ffffff;
+}
+
+.comic-reader-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.comic-reader-close-btn:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+  transform: scale(1.06);
+}
+
+.comic-reader-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background-color: #1a1715;
+  padding: 20px 16px 40px;
+}
+
+.comic-reader-strip {
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.comic-page-frame {
+  margin: 0;
+  background-color: #ffffff;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.comic-page-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.comic-page-caption {
+  background-color: #24201d;
+  color: #a8a29e;
+  font-size: 12px;
+  text-align: center;
+  padding: 6px 0;
+  letter-spacing: 0.8px;
+}
+
+.comic-reader-endcap {
+  margin-top: 12px;
+  background-color: #fafaf9;
+  border-radius: var(--radius);
+  padding: 24px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.comic-endcap-mark {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--color-primary);
+  letter-spacing: 1px;
+}
+
+.comic-endcap-sub {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--color-text-secondary);
+}
+
+.comic-endcap-nav {
+  display: flex;
+  gap: 12px;
+}
+
+.comic-endcap-story-cta {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid #f59e0b;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  color: #b45309;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.comic-endcap-story-cta:hover {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: #ffffff;
+}
+
+.comic-share-bar {
+  margin-top: 4px;
+  text-align: left;
+}
+
+.comic-back-list-btn {
+  align-self: center;
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 8px 22px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.comic-back-list-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+@media (max-width: 768px) {
+  .comic-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .comic-card-body {
+    padding: 14px 16px 16px;
+  }
+
+  .comic-card-title {
+    font-size: 17px;
+  }
+
+  /* 手機版漫畫閱讀器滿版零邊距，確保每一格文字都能最大寬度清晰顯示 */
+  .comic-reader-overlay {
+    padding: 0;
+  }
+
+  .comic-reader-modal {
+    height: 100dvh;
+    max-width: 100%;
+    border-radius: 0;
+    border: none;
+  }
+
+  .comic-reader-topbar {
+    padding: 10px 12px;
+  }
+
+  .comic-reader-title {
+    font-size: 14.5px;
+  }
+
+  .comic-reader-story-btn {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+
+  .comic-reader-scroll {
+    padding: 0 0 28px;
+  }
+
+  .comic-reader-strip {
+    gap: 8px;
+  }
+
+  .comic-page-frame {
+    border-radius: 0;
+  }
+
+  .comic-reader-endcap {
+    margin: 12px 12px 0;
+    padding: 20px 14px;
+  }
+}
+
+

@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { X, ChevronLeft, ChevronRight, MessageSquare, Send, Calendar, Tag, Edit3, Trash2 } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, MessageSquare, Send, Calendar, Tag, Edit3, Trash2, BookOpen } from 'lucide-react';
 import { customFetch } from '../utils/helpers';
+import { COMIC_EPISODES, findComicByPostId } from '../data/comics';
 import './CommunityView.css';
 
 export default function CommunityView() {
@@ -9,7 +10,7 @@ export default function CommunityView() {
     const location = useLocation();
     
     // 狀態定義
-    const [activeCategory, setActiveCategory] = useState('STORY'); // STORY, ANNOUNCEMENT, EVENT, SERIAL
+    const [activeCategory, setActiveCategory] = useState('STORY'); // STORY, ANNOUNCEMENT, EVENT, SERIAL, COMIC
     const [posts, setPosts] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [configs, setConfigs] = useState({
@@ -19,6 +20,9 @@ export default function CommunityView() {
     
     // 燈箱 (Lightbox) 狀態
     const [selectedPost, setSelectedPost] = useState(null);
+    const [selectedComic, setSelectedComic] = useState(null);
+    const [comicCopied, setComicCopied] = useState(false);
+    const comicBodyRef = useRef(null);
     const [comments, setComments] = useState([]);
     const [isCommentsLoading, setIsCommentsLoading] = useState(false);
     const [commentsError, setCommentsError] = useState('');
@@ -77,9 +81,13 @@ export default function CommunityView() {
         fetchSystemConfigs();
     }, [navigate]);
 
-    // 2. 當切換分類時加載文章
+    // 2. 當切換分類時加載文章（COMIC 為前端靜態高畫質漫畫頻道，免呼叫後端 API）
     useEffect(() => {
         if (!configs.ENABLE_COMMUNITY_ZONE) return;
+        if (activeCategory === 'COMIC') {
+            setIsLoading(false);
+            return;
+        }
 
         const fetchPosts = async () => {
             setIsLoading(true);
@@ -210,16 +218,41 @@ export default function CommunityView() {
         }
     }, [selectedPostId, viewedPostIds]);
 
-    // 3.6 偵測網址參數以自動開啟指定文章燈箱
+    // 3.6 偵測網址參數以自動開啟指定文章燈箱、漫畫閱讀器或分頁
     useEffect(() => {
         const params = new URLSearchParams(location.search);
+        const comicId = params.get('comic');
+        const tabParam = params.get('tab');
         const postId = params.get('post');
+
+        if (comicId) {
+            const matchedComic = COMIC_EPISODES.find(ep => ep.id === comicId);
+            if (matchedComic) {
+                if (activeCategory !== 'COMIC') {
+                    setActiveCategory('COMIC');
+                }
+                if (!selectedComic || selectedComic.id !== matchedComic.id) {
+                    setSelectedPost(null);
+                    setSelectedComic(matchedComic);
+                }
+            }
+            return;
+        }
+
+        if (tabParam && ['STORY', 'ANNOUNCEMENT', 'EVENT', 'SERIAL', 'COMIC'].includes(tabParam.toUpperCase())) {
+            const targetTab = tabParam.toUpperCase();
+            if (activeCategory !== targetTab && !postId) {
+                setActiveCategory(targetTab);
+            }
+        }
+
         if (postId) {
             const id = parseInt(postId, 10);
             if (!isNaN(id)) {
                 const matched = posts.find(p => p.id === id);
                 if (matched) {
                     if (!selectedPost || selectedPost.id !== id) {
+                        setSelectedComic(null);
                         setSelectedPost(matched);
                     }
                 } else {
@@ -241,6 +274,7 @@ export default function CommunityView() {
                                 if (normalized.category && normalized.category !== activeCategory) {
                                     setActiveCategory(normalized.category);
                                 }
+                                setSelectedComic(null);
                                 setSelectedPost(normalized);
                             }
                         } catch (e) {
@@ -253,21 +287,94 @@ export default function CommunityView() {
         }
     }, [location.search, posts]);
 
-    // 3.7 selectedPost 與網址的雙向連動
+    // 3.7 selectedPost / selectedComic 與網址的雙向連動
     useEffect(() => {
         const params = new URLSearchParams(location.search);
         const currentUrlPostId = params.get('post');
-        
-        if (selectedPost) {
+        const currentUrlComicId = params.get('comic');
+
+        if (selectedComic) {
+            if (currentUrlComicId !== selectedComic.id) {
+                navigate(`/stories?comic=${selectedComic.id}`, { replace: true });
+            }
+        } else if (selectedPost) {
             if (currentUrlPostId !== String(selectedPost.id)) {
                 navigate(`/stories?post=${selectedPost.id}`, { replace: true });
             }
         } else {
-            if (currentUrlPostId) {
+            if (currentUrlPostId || currentUrlComicId) {
                 navigate('/stories', { replace: true });
             }
         }
-    }, [selectedPost, location.search, navigate]);
+    }, [selectedPost, selectedComic, location.search, navigate]);
+
+    // 3.75 漫畫閱讀器鍵盤 ESC 關閉與切換話次時自動回到頂部
+    useEffect(() => {
+        if (!selectedComic) return;
+        if (comicBodyRef.current) {
+            comicBodyRef.current.scrollTop = 0;
+        }
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                setSelectedComic(null);
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => {
+            document.body.style.overflow = prevOverflow;
+            window.removeEventListener('keydown', onKeyDown);
+        };
+    }, [selectedComic]);
+
+    // 3.76 漫畫上下話切換與分享處理
+    const currentComicIndex = selectedComic ? COMIC_EPISODES.findIndex(ep => ep.id === selectedComic.id) : -1;
+    const hasPrevComic = currentComicIndex > 0;
+    const hasNextComic = currentComicIndex >= 0 && currentComicIndex < COMIC_EPISODES.length - 1;
+
+    const getComicShareUrl = (comic) => {
+        return `${window.location.origin}${window.location.pathname}#/stories?comic=${comic.id}`;
+    };
+
+    const handleCopyComicLink = (e) => {
+        e.stopPropagation();
+        if (!selectedComic) return;
+        const shareUrl = getComicShareUrl(selectedComic);
+        navigator.clipboard.writeText(shareUrl)
+            .then(() => {
+                setComicCopied(true);
+                setTimeout(() => setComicCopied(false), 2000);
+            })
+            .catch(err => {
+                console.error('複製漫畫連結失敗', err);
+                alert('無法複製連結，請手動複製瀏覽器網址列！');
+            });
+    };
+
+    const handleShareComicToLine = (e) => {
+        e.stopPropagation();
+        if (!selectedComic) return;
+        const shareUrl = getComicShareUrl(selectedComic);
+        const text = `【小灶私廚漫畫】第 ${selectedComic.episodeNum} 話《${selectedComic.title}》\n${shareUrl}`;
+        const lineUrl = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(text)}`;
+        window.open(lineUrl, '_blank', 'noopener,noreferrer');
+    };
+
+    const handleShareComicToFb = (e) => {
+        e.stopPropagation();
+        if (!selectedComic) return;
+        const shareUrl = getComicShareUrl(selectedComic);
+        const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+        window.open(fbUrl, '_blank', 'noopener,noreferrer');
+    };
+
+    const handleOpenRelatedStory = (postId) => {
+        if (!postId) return;
+        setSelectedComic(null);
+        setActiveCategory('SERIAL');
+        navigate(`/stories?post=${postId}`, { replace: true });
+    };
 
     // 3.8 SNS 分享相關處理函數
     const getShareUrl = () => {
@@ -594,7 +701,8 @@ export default function CommunityView() {
                             { id: 'STORY', label: '📸 日常隨筆' },
                             { id: 'ANNOUNCEMENT', label: '🥘 灶下公告' },
                             { id: 'EVENT', label: '🎉 限時活動' },
-                            { id: 'SERIAL', label: '📖 故事連載' }
+                            { id: 'SERIAL', label: '📖 小灶故事' },
+                            { id: 'COMIC', label: '🎨 小灶漫畫' }
                         ].map(tab => (
                             <button
                                 key={tab.id}
@@ -602,6 +710,7 @@ export default function CommunityView() {
                                 onClick={() => {
                                     setActiveCategory(tab.id);
                                     setSelectedPost(null);
+                                    setSelectedComic(null);
                                 }}
                             >
                                 {tab.label}
@@ -619,7 +728,44 @@ export default function CommunityView() {
                 </div>
 
                 {/* 內容展示區域 */}
-                {isLoading ? (
+                {activeCategory === 'COMIC' ? (
+                    <div className="comic-section">
+                        <div className="comic-intro-banner">
+                            <span className="comic-intro-badge">🎨 原創暖心水彩漫畫連載</span>
+                            <p>用暖黃水彩畫筆，記錄小灶私廚的每一道料理與深夜人情味</p>
+                        </div>
+
+                        <div className="comic-grid">
+                            {COMIC_EPISODES.map(ep => (
+                                <div
+                                    key={ep.id}
+                                    className="comic-card"
+                                    onClick={() => setSelectedComic(ep)}
+                                >
+                                    <div className="comic-card-cover-wrap">
+                                        <img
+                                            src={ep.cover}
+                                            alt={`第 ${ep.episodeNum} 話：${ep.title}`}
+                                            className="comic-card-cover"
+                                            loading="lazy"
+                                        />
+                                        <span className="comic-ep-badge">第 {ep.episodeNum} 話</span>
+                                        <span className="comic-pages-badge">全 {ep.pages.length} 頁</span>
+                                    </div>
+                                    <div className="comic-card-body">
+                                        <h3 className="comic-card-title">{ep.title}</h3>
+                                        {ep.subtitle && <p className="comic-card-subtitle">{ep.subtitle}</p>}
+                                        <p className="comic-card-summary">{ep.summary}</p>
+                                        <div className="comic-card-footer">
+                                            <span className="comic-card-date">🗓️ {ep.publishedDate}</span>
+                                            <span className="comic-read-cta">開始看漫畫 →</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                ) : isLoading ? (
                     <div style={{ textAlign: 'center', padding: '60px', color: 'var(--color-text-secondary)' }}>
                         <div style={{ fontSize: '24px', marginBottom: '12px' }}>⏳</div>
                         <div>美味動態載入中...</div>
@@ -734,31 +880,49 @@ export default function CommunityView() {
 
                         {activeCategory === 'SERIAL' && (
                             <div className="serial-list">
-                                {posts.map(post => (
-                                    <div 
-                                        key={post.id} 
-                                        className="serial-card"
-                                        onClick={() => setSelectedPost(post)}
-                                    >
-                                        {post.coverImageUrl && (
-                                            <img src={post.coverImageUrl} alt={post.title} className="serial-card-cover" loading="lazy" />
-                                        )}
-                                        <div className="serial-card-info">
-                                            <div>
-                                                <div className="serial-chapter-tag">
-                                                    第 {post.chapterNum || 0} 章
+                                {posts.map(post => {
+                                    const linkedComic = findComicByPostId(post.id);
+                                    return (
+                                        <div 
+                                            key={post.id} 
+                                            className="serial-card"
+                                            onClick={() => setSelectedPost(post)}
+                                        >
+                                            {post.coverImageUrl && (
+                                                <img src={post.coverImageUrl} alt={post.title} className="serial-card-cover" loading="lazy" />
+                                            )}
+                                            <div className="serial-card-info">
+                                                <div>
+                                                    <div className="serial-card-tags-row">
+                                                        <div className="serial-chapter-tag">
+                                                            第 {post.chapterNum || 0} 章
+                                                        </div>
+                                                        {linkedComic && (
+                                                            <button
+                                                                type="button"
+                                                                className="serial-comic-chip"
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    setSelectedComic(linkedComic);
+                                                                }}
+                                                                title="直接閱讀本話全彩漫畫版"
+                                                            >
+                                                                🎨 另有漫畫版
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                    <h3 className="serial-card-title">{post.title}</h3>
+                                                    <p className="serial-card-excerpt">{post.content}</p>
                                                 </div>
-                                                <h3 className="serial-card-title">{post.title}</h3>
-                                                <p className="serial-card-excerpt">{post.content}</p>
-                                            </div>
-                                            <div className="serial-card-meta">
-                                                <span>📅 連載日期: {formatDateTime(post.createdAt).split(' ')[0]}</span>
-                                                <span className="serial-views-meta">👁️ {post.views || 0} 次瀏覽</span>
-                                                <span className="read-more-text">點擊閱讀章節 →</span>
+                                                <div className="serial-card-meta">
+                                                    <span>📅 連載日期: {formatDateTime(post.createdAt).split(' ')[0]}</span>
+                                                    <span className="serial-views-meta">👁️ {post.views || 0} 次瀏覽</span>
+                                                    <span className="read-more-text">點擊閱讀章節 →</span>
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
-                                ))}
+                                    );
+                                })}
                             </div>
                         )}
                     </>
@@ -937,10 +1101,25 @@ export default function CommunityView() {
                                                     )}
                                                 </div>
                                                 {selectedPost.title && (
-                                                    <h3 className="lightbox-title">
-                                                        {selectedPost.category === 'SERIAL' && `第 ${selectedPost.chapterNum} 章：`}
-                                                        {selectedPost.title}
-                                                    </h3>
+                                                    <div className="lightbox-title-row">
+                                                        <h3 className="lightbox-title">
+                                                            {selectedPost.category === 'SERIAL' && `第 ${selectedPost.chapterNum} 章：`}
+                                                            {selectedPost.title}
+                                                        </h3>
+                                                        {findComicByPostId(selectedPost.id) && (
+                                                            <button
+                                                                type="button"
+                                                                className="serial-comic-chip"
+                                                                onClick={() => {
+                                                                    const comic = findComicByPostId(selectedPost.id);
+                                                                    setSelectedPost(null);
+                                                                    setSelectedComic(comic);
+                                                                }}
+                                                            >
+                                                                🎨 切換漫畫版
+                                                            </button>
+                                                        )}
+                                                    </div>
                                                 )}
                                             </div>
 
@@ -1088,6 +1267,124 @@ export default function CommunityView() {
                                         </>
                                     )}
                                 </div>
+                        </div>
+                    </div>
+                )}
+                {/* 專屬 Webtoon 直滑漫畫閱讀器 Modal */}
+                {selectedComic && (
+                    <div className="comic-reader-overlay" onClick={() => setSelectedComic(null)}>
+                        <div className="comic-reader-modal" onClick={(e) => e.stopPropagation()}>
+                            {/* 頂部黏性導覽列 */}
+                            <div className="comic-reader-topbar">
+                                <div className="comic-reader-heading">
+                                    <span className="comic-reader-ep-pill">第 {selectedComic.episodeNum} 話</span>
+                                    <h2 className="comic-reader-title">{selectedComic.title}</h2>
+                                </div>
+                                <div className="comic-reader-actions">
+                                    {selectedComic.relatedPostId && (
+                                        <button
+                                            type="button"
+                                            className="comic-reader-story-btn"
+                                            onClick={() => handleOpenRelatedStory(selectedComic.relatedPostId)}
+                                            title="切換閱讀文字原著版"
+                                        >
+                                            <BookOpen size={14} />
+                                            <span>文字原著</span>
+                                        </button>
+                                    )}
+                                    <button
+                                        type="button"
+                                        className="comic-reader-close-btn"
+                                        onClick={() => setSelectedComic(null)}
+                                        aria-label="關閉漫畫閱讀器"
+                                    >
+                                        <X size={18} />
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* 滿寬直滑閱讀區 */}
+                            <div className="comic-reader-scroll" ref={comicBodyRef}>
+                                <div className="comic-reader-strip">
+                                    {selectedComic.pages.map((pageUrl, idx) => (
+                                        <figure key={pageUrl} className="comic-page-frame">
+                                            <img
+                                                src={pageUrl}
+                                                alt={`第 ${selectedComic.episodeNum} 話《${selectedComic.title}》第 ${idx + 1} 頁`}
+                                                className="comic-page-img"
+                                                loading={idx === 0 ? 'eager' : 'lazy'}
+                                            />
+                                            <figcaption className="comic-page-caption">
+                                                第 {idx + 1} / {selectedComic.pages.length} 頁
+                                            </figcaption>
+                                        </figure>
+                                    ))}
+
+                                    {/* 結尾導覽與分享區 */}
+                                    <div className="comic-reader-endcap">
+                                        <div className="comic-endcap-mark">✨ 第 {selectedComic.episodeNum} 話 完 ✨</div>
+                                        <p className="comic-endcap-sub">喜歡這篇小灶故事嗎？歡迎分享給朋友，或前往文字原著留下溫暖的話！</p>
+
+                                        {(hasPrevComic || hasNextComic) && (
+                                            <div className="comic-endcap-nav">
+                                                <button
+                                                    type="button"
+                                                    className="serial-nav-btn"
+                                                    disabled={!hasPrevComic}
+                                                    onClick={() => hasPrevComic && setSelectedComic(COMIC_EPISODES[currentComicIndex - 1])}
+                                                >
+                                                    👈 上一話
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="serial-nav-btn"
+                                                    disabled={!hasNextComic}
+                                                    onClick={() => hasNextComic && setSelectedComic(COMIC_EPISODES[currentComicIndex + 1])}
+                                                >
+                                                    下一話 👉
+                                                </button>
+                                            </div>
+                                        )}
+
+                                        {selectedComic.relatedPostId && (
+                                            <button
+                                                type="button"
+                                                className="comic-endcap-story-cta"
+                                                onClick={() => handleOpenRelatedStory(selectedComic.relatedPostId)}
+                                            >
+                                                📝 前往文字原著版・看讀者留言交流
+                                            </button>
+                                        )}
+
+                                        <div className="sns-share-bar comic-share-bar">
+                                            <span className="sns-share-label">分享這話小灶漫畫：</span>
+                                            <div className="sns-share-buttons">
+                                                <button
+                                                    type="button"
+                                                    className={`sns-btn copy ${comicCopied ? 'copied' : ''}`}
+                                                    onClick={handleCopyComicLink}
+                                                >
+                                                    {comicCopied ? '✅ 已複製連結！' : '🔗 複製連結'}
+                                                </button>
+                                                <button type="button" className="sns-btn line" onClick={handleShareComicToLine}>
+                                                    🟢 LINE 分享
+                                                </button>
+                                                <button type="button" className="sns-btn fb" onClick={handleShareComicToFb}>
+                                                    🔵 FB 分享
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            className="comic-back-list-btn"
+                                            onClick={() => setSelectedComic(null)}
+                                        >
+                                            返回小灶漫畫列表
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 )}
