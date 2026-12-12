@@ -16,6 +16,7 @@ export const COMIC_EPISODES = [
             '/comics/ep01/page3.webp',
         ],
         publishedDate: '2026-12-12',
+        trackingPostId: 29, // 後端 COMIC 分類獨立計數紀錄 ID（用於持久化累加與顯示瀏覽次數）
         relatedPostId: 6, // 對應「小灶故事」第 1 章《小灶私廚-前言》（若未來新漫畫無對應文字故事，填 null 即可）
     },
 ];

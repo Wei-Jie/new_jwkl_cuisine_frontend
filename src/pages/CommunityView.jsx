@@ -21,6 +21,7 @@ export default function CommunityView() {
     // 燈箱 (Lightbox) 狀態
     const [selectedPost, setSelectedPost] = useState(null);
     const [selectedComic, setSelectedComic] = useState(null);
+    const [comicViewsMap, setComicViewsMap] = useState({});
     const [comicCopied, setComicCopied] = useState(false);
     const comicBodyRef = useRef(null);
     const [comments, setComments] = useState([]);
@@ -81,11 +82,29 @@ export default function CommunityView() {
         fetchSystemConfigs();
     }, [navigate]);
 
-    // 2. 當切換分類時加載文章（COMIC 為前端靜態高畫質漫畫頻道，免呼叫後端 API）
+    // 2. 當切換分類時加載文章（COMIC 頻道畫面秒開，背景非同步拉取真實瀏覽數）
     useEffect(() => {
         if (!configs.ENABLE_COMMUNITY_ZONE) return;
         if (activeCategory === 'COMIC') {
             setIsLoading(false);
+            const fetchComicViews = async () => {
+                try {
+                    const res = await customFetch('/api/v1/posts?category=COMIC');
+                    if (res.ok) {
+                        const data = await res.json();
+                        const nextMap = {};
+                        (Array.isArray(data) ? data : []).forEach(p => {
+                            if (p && p.id !== undefined) {
+                                nextMap[p.id] = p.views || 0;
+                            }
+                        });
+                        setComicViewsMap(prev => ({ ...prev, ...nextMap }));
+                    }
+                } catch (err) {
+                    console.error("載入漫畫瀏覽數失敗", err);
+                }
+            };
+            fetchComicViews();
             return;
         }
 
@@ -327,6 +346,47 @@ export default function CommunityView() {
             window.removeEventListener('keydown', onKeyDown);
         };
     }, [selectedComic]);
+
+    // 3.755 漫畫獨立瀏覽次數非同步累加與即時更新（從故事頁直開漫畫時也會同步真實基數）
+    const selectedComicTrackingId = selectedComic?.trackingPostId ?? null;
+    useEffect(() => {
+        if (!selectedComicTrackingId) return;
+        const postId = selectedComicTrackingId;
+
+        const syncAndIncrementComicView = async () => {
+            try {
+                let baseViews = comicViewsMap[postId];
+                if (baseViews === undefined) {
+                    const getRes = await customFetch(`/api/v1/posts/${postId}`);
+                    if (getRes.ok) {
+                        const postData = await getRes.json();
+                        baseViews = postData.views || 0;
+                        setComicViewsMap(prev => ({ ...prev, [postId]: baseViews }));
+                    }
+                }
+
+                if (!viewedPostIds.has(postId)) {
+                    const res = await customFetch(`/api/v1/posts/${postId}/view`, {
+                        method: 'POST'
+                    });
+                    if (res.ok) {
+                        setViewedPostIds(prev => {
+                            const nextSet = new Set(prev);
+                            nextSet.add(postId);
+                            return nextSet;
+                        });
+                        setComicViewsMap(prev => ({
+                            ...prev,
+                            [postId]: (prev[postId] ?? baseViews ?? 0) + 1
+                        }));
+                    }
+                }
+            } catch (err) {
+                console.error("累加漫畫瀏覽數失敗", err);
+            }
+        };
+        syncAndIncrementComicView();
+    }, [selectedComicTrackingId, viewedPostIds]);
 
     // 3.76 漫畫上下話切換與分享處理
     const currentComicIndex = selectedComic ? COMIC_EPISODES.findIndex(ep => ep.id === selectedComic.id) : -1;
@@ -757,7 +817,14 @@ export default function CommunityView() {
                                         {ep.subtitle && <p className="comic-card-subtitle">{ep.subtitle}</p>}
                                         <p className="comic-card-summary">{ep.summary}</p>
                                         <div className="comic-card-footer">
-                                            <span className="comic-card-date">🗓️ {ep.publishedDate}</span>
+                                            <div className="comic-card-meta-left">
+                                                <span className="comic-card-date">🗓️ {ep.publishedDate}</span>
+                                                {ep.trackingPostId && (
+                                                    <span className="comic-card-views">
+                                                        👁️ {comicViewsMap[ep.trackingPostId] ?? 0} 次瀏覽
+                                                    </span>
+                                                )}
+                                            </div>
                                             <span className="comic-read-cta">開始看漫畫 →</span>
                                         </div>
                                     </div>
@@ -1279,6 +1346,11 @@ export default function CommunityView() {
                                 <div className="comic-reader-heading">
                                     <span className="comic-reader-ep-pill">第 {selectedComic.episodeNum} 話</span>
                                     <h2 className="comic-reader-title">{selectedComic.title}</h2>
+                                    {selectedComic.trackingPostId && (
+                                        <span className="comic-reader-views" title="累積瀏覽次數">
+                                            👁️ {comicViewsMap[selectedComic.trackingPostId] ?? 0}
+                                        </span>
+                                    )}
                                 </div>
                                 <div className="comic-reader-actions">
                                     {selectedComic.relatedPostId && (
