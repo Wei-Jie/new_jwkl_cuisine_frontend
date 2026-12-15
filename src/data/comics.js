@@ -35,6 +35,22 @@ export const COMIC_EPISODES = [
         trackingPostId: 30, // 後端 COMIC 分類獨立計數紀錄 ID（第 2 話）
         relatedPostId: 9, // 對應「小灶故事」第 2 章《媽媽的水餃》
     },
+    {
+        id: 'ep03',
+        episodeNum: 3,
+        title: '油潑辣子',
+        subtitle: '靈魂來了！香而不嗆的台灣版油潑辣子，一口喚醒家鄉記憶',
+        summary: '秋高氣爽的中午，從陝西嫁來台灣的熟客王芳隨口問起店裡有沒有「油潑辣子」。為了重現那份香而不辣、帶著溫潤花椒香的滋味，打烊後的廚房成了實驗室；幾經反覆試煉，終於誕生讓全店聞香而動的招牌「靈魂伴侶」油潑辣子。',
+        cover: '/comics/ep03/cover.webp',
+        pages: [
+            '/comics/ep03/page1.webp',
+            '/comics/ep03/page2.webp',
+            '/comics/ep03/page3.webp',
+        ],
+        publishedDate: '2026-12-16',
+        trackingPostId: 36, // 後端 COMIC 分類獨立計數紀錄 ID（第 3 話）
+        relatedPostId: 10, // 對應「小灶故事」第 3 章《油潑辣子》
+    },
 ];
 
 /**
