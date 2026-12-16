@@ -1,5 +1,5 @@
 // 強制重新部署以刷清 Vercel Edge CDN 的快取
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { HashRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import ShoppingCart from './components/ShoppingCart';
@@ -10,6 +10,26 @@ import AdminPortal from './pages/AdminPortal';
 import ReceiptView from './pages/ReceiptView';
 import CommunityView from './pages/CommunityView';
 import { customFetch } from './utils/helpers';
+
+// 獨立分包載入 3D 水彩桌邊 AR 菜單頁（不增加主站首頁初始載入體積）
+const ArMenuView = lazy(() => import('./pages/ArMenuView'));
+
+// 在全螢幕 AR 菜單頁隱藏主站頂部導覽列與年節公告，維持零干擾沉浸體驗
+function RouteAwareChrome({ cartCount, onCartOpen, activeSection, onSectionChange }) {
+    const location = useLocation();
+    if (location.pathname === '/ar-menu') return null;
+    return (
+        <>
+            <CnyNoticeModal />
+            <Header
+                cartCount={cartCount}
+                onCartOpen={onCartOpen}
+                activeSection={activeSection}
+                onSectionChange={onSectionChange}
+            />
+        </>
+    );
+}
 
 // GA4 全站追蹤與 SPA 路由監聽器
 function GA4Tracker() {
@@ -178,9 +198,8 @@ export default function App() {
     return (
         <HashRouter>
             <GA4Tracker />
-            <CnyNoticeModal />
-            <Header 
-                cartCount={cart.reduce((sum, item) => sum + item.qty, 0)} 
+            <RouteAwareChrome
+                cartCount={cart.reduce((sum, item) => sum + item.qty, 0)}
                 onCartOpen={() => setIsCartOpen(true)}
                 activeSection={activeSection}
                 onSectionChange={setActiveSection}
@@ -208,6 +227,32 @@ export default function App() {
                 <Route path="/receipt/:orderId" element={<ReceiptView />} />
 
                 <Route path="/stories" element={<CommunityView />} />
+
+                <Route
+                    path="/ar-menu"
+                    element={
+                        <Suspense
+                            fallback={
+                                <div
+                                    style={{
+                                        position: 'fixed',
+                                        inset: 0,
+                                        display: 'grid',
+                                        placeItems: 'center',
+                                        background: '#160c05',
+                                        color: '#fde68a',
+                                        fontSize: '15px',
+                                        fontFamily: '"Noto Serif TC", "Microsoft JhengHei", serif',
+                                    }}
+                                >
+                                    🏮 正在點亮小灶深夜水彩 AR 舞台…
+                                </div>
+                            }
+                        >
+                            <ArMenuView />
+                        </Suspense>
+                    }
+                />
             </Routes>
 
             <ShoppingCart 

@@ -1,0 +1,450 @@
+/* 小灶私廚 深夜食堂 3D 水彩桌邊 AR 專屬樣式（獨立命名空間，不影響主站任何樣式） */
+.ar-menu-root {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 50% 24%, rgba(255, 198, 108, 0.24) 0%, rgba(74, 42, 18, 0.72) 45%, #160c05 100%);
+    color: #fef3c7;
+    font-family: "Noto Serif TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* 暖黃和紙細緻質感疊層（僅於非鏡頭模式顯示） */
+.ar-menu-paper-grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background-image:
+        radial-gradient(circle at 22% 18%, rgba(251, 191, 36, 0.14), transparent 44%),
+        radial-gradient(circle at 80% 30%, rgba(217, 119, 6, 0.12), transparent 42%);
+}
+
+/* 實景相機後置鏡頭串流鋪底 */
+.ar-camera-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    background: #000;
+}
+
+/* 頂部磨砂導覽列 */
+.ar-topbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: max(12px, env(safe-area-inset-top)) 14px 12px;
+    background: linear-gradient(180deg, rgba(20, 11, 5, 0.78) 0%, rgba(20, 11, 5, 0) 100%);
+    pointer-events: none;
+}
+
+.ar-topbar > * {
+    pointer-events: auto;
+}
+
+.ar-glass-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(253, 230, 138, 0.28);
+    background: rgba(28, 16, 8, 0.62);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #fef3c7;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.ar-glass-btn:hover {
+    background: rgba(62, 34, 14, 0.82);
+    border-color: rgba(253, 224, 71, 0.52);
+}
+
+.ar-glass-btn.active {
+    background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+    border-color: #fde68a;
+    color: #fffbeb;
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+}
+
+.ar-brand-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(24, 13, 6, 0.45);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(253, 230, 138, 0.2);
+}
+
+.ar-brand-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #fde68a;
+}
+
+.ar-brand-sub {
+    font-size: 10px;
+    color: rgba(254, 243, 199, 0.78);
+    letter-spacing: 0.06em;
+}
+
+.ar-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* 右側懸浮控制工具欄 */
+.ar-side-controls {
+    position: absolute;
+    right: 12px;
+    top: 84px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ar-icon-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: 58px;
+    padding: 9px 4px;
+    border-radius: 16px;
+    border: 1px solid rgba(253, 230, 138, 0.26);
+    background: rgba(26, 15, 7, 0.62);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #fef3c7;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.ar-icon-pill:hover {
+    background: rgba(66, 36, 14, 0.82);
+}
+
+.ar-icon-pill.ar-live {
+    background: linear-gradient(145deg, #ea580c 0%, #b45309 100%);
+    border-color: #fde68a;
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(234, 88, 12, 0.45);
+}
+
+.ar-icon-pill.on {
+    border-color: #fbbf24;
+    background: rgba(180, 83, 9, 0.55);
+    color: #fef08a;
+}
+
+/* 互動彩蛋浮動氣泡與操作提示 */
+.ar-floating-toast {
+    position: absolute;
+    top: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 12;
+    max-width: calc(100vw - 140px);
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(180, 83, 9, 0.9);
+    border: 1px solid #fde68a;
+    color: #fffbeb;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    animation: arFadeSlide 0.28s ease;
+    pointer-events: none;
+}
+
+.ar-hint-badge {
+    position: absolute;
+    left: 14px;
+    top: 84px;
+    z-index: 9;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(24, 13, 6, 0.52);
+    border: 1px solid rgba(253, 230, 138, 0.22);
+    color: rgba(254, 243, 199, 0.86);
+    font-size: 11px;
+    backdrop-filter: blur(6px);
+    pointer-events: none;
+}
+
+.ar-dot-live {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 8px #22c55e;
+}
+
+.ar-dot-warm {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fbbf24;
+    box-shadow: 0 0 8px #fbbf24;
+}
+
+/* 底部深夜食堂菜色卡片抽屜 */
+.ar-bottom-panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    padding: 0 12px max(14px, env(safe-area-inset-bottom));
+    background: linear-gradient(0deg, rgba(16, 9, 4, 0.92) 0%, rgba(16, 9, 4, 0.55) 72%, rgba(16, 9, 4, 0) 100%);
+    pointer-events: none;
+}
+
+.ar-bottom-inner {
+    max-width: 560px;
+    margin: 0 auto;
+    pointer-events: auto;
+}
+
+/* 4 道招牌菜橫向切換膠囊列 */
+.ar-dish-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 2px 10px;
+    scrollbar-width: none;
+}
+
+.ar-dish-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.ar-dish-tab {
+    flex: 0 0 auto;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(253, 230, 138, 0.25);
+    background: rgba(32, 18, 8, 0.72);
+    backdrop-filter: blur(8px);
+    color: rgba(254, 243, 199, 0.84);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.ar-dish-tab.active {
+    background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
+    border-color: #fef08a;
+    color: #fffbeb;
+    box-shadow: 0 4px 14px rgba(217, 119, 6, 0.42);
+    transform: translateY(-1px);
+}
+
+/* 暖黃和紙感菜色資訊卡 */
+.ar-dish-card {
+    background: rgba(30, 17, 8, 0.8);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(253, 230, 138, 0.28);
+    border-radius: 20px;
+    padding: 14px 16px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.ar-dish-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+}
+
+.ar-dish-name {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: #fef3c7;
+    letter-spacing: 0.03em;
+}
+
+.ar-dish-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.2);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    color: #fde68a;
+}
+
+.ar-dish-quote {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: rgba(254, 243, 199, 0.86);
+    font-style: italic;
+}
+
+.ar-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ar-action-primary {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+    color: #fffbeb;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(180, 83, 9, 0.38);
+    transition: transform 0.14s ease, filter 0.2s ease;
+}
+
+.ar-action-primary:active {
+    transform: scale(0.97);
+}
+
+.ar-action-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 13px;
+    border-radius: 12px;
+    border: 1px solid rgba(253, 230, 138, 0.35);
+    background: rgba(255, 251, 235, 0.08);
+    color: #fde68a;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.ar-action-secondary:hover {
+    background: rgba(255, 251, 235, 0.16);
+}
+
+/* 桌卡 QR 彈窗 */
+.ar-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(12, 6, 2, 0.78);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+.ar-qr-card {
+    width: 100%;
+    max-width: 360px;
+    border-radius: 22px;
+    background: linear-gradient(180deg, #fdf6e7 0%, #f5e6c8 100%);
+    color: #45240d;
+    padding: 22px 20px 18px;
+    border: 2px solid #d4a359;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    text-align: center;
+    position: relative;
+}
+
+.ar-qr-inner-border {
+    border: 1.5px dashed rgba(146, 64, 14, 0.42);
+    border-radius: 14px;
+    padding: 18px 14px;
+}
+
+.ar-qr-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(120, 53, 15, 0.14);
+    color: #5c2d0e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+@keyframes arFadeSlide {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -8px);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+@media (max-width: 480px) {
+    .ar-brand-pill {
+        padding: 4px 8px;
+    }
+    .ar-brand-title {
+        font-size: 13px;
+    }
+    .ar-glass-btn span.ar-btn-text {
+        display: none;
+    }
+    .ar-dish-name {
+        font-size: 16px;
+    }
+    .ar-icon-pill {
+        width: 52px;
+        padding: 8px 3px;
+    }
+}
