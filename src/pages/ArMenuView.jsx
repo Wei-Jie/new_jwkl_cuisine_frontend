@@ -34,6 +34,7 @@ const AR_PUBLIC_URL = 'https://new-jwkl-cuisine-frontend.vercel.app/#/ar-menu';
  */
 export default function ArMenuView() {
     const [selectedDishId, setSelectedDishId] = useState(AR_DISHES[0].id);
+    const [renderMode, setRenderMode] = useState('realistic'); // 'realistic' 寫實 PBR | 'watercolor' 水彩手繪
     const [isArCameraOn, setIsArCameraOn] = useState(false);
     const [showStoryCard, setShowStoryCard] = useState(true);
     const [isPositionLocked, setIsPositionLocked] = useState(false);
@@ -261,10 +262,11 @@ export default function ArMenuView() {
             {/* 深夜暖黃氛圍光暈（非鏡頭模式） */}
             {!isArCameraOn && <div className="ar-menu-paper-grain" />}
 
-            {/* Three.js 3D 暖黃水彩料理與熱氣舞台 */}
+            {/* Three.js 3D 寫實 PBR / 水彩雙風格料理與熱氣舞台 */}
             <WatercolorArCanvas
                 ref={canvasRef}
                 dish={currentDish}
+                renderMode={renderMode}
                 isArCameraOn={isArCameraOn}
                 showStoryCard={showStoryCard}
                 isPositionLocked={isPositionLocked}
@@ -321,6 +323,20 @@ export default function ArMenuView() {
                 >
                     <ScanLine size={20} />
                     <span>{isArCameraOn ? '關閉AR' : '實景AR'}</span>
+                </button>
+
+                <button
+                    type="button"
+                    className={`ar-icon-pill ${renderMode === 'realistic' ? 'on' : ''}`}
+                    onClick={() => {
+                        const next = renderMode === 'realistic' ? 'watercolor' : 'realistic';
+                        setRenderMode(next);
+                        showBanner(next === 'realistic' ? '✨ 已切換為「寫實 PBR 油亮美食」光影' : '🎨 已切換為「深夜水彩手繪」風格');
+                    }}
+                    title="切換寫實光影或水彩手繪風格"
+                >
+                    <Sparkles size={18} />
+                    <span>{renderMode === 'realistic' ? '寫實光' : '水彩風'}</span>
                 </button>
 
                 <button
