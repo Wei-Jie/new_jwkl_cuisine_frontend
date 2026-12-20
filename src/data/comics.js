@@ -51,6 +51,22 @@ export const COMIC_EPISODES = [
         trackingPostId: 36, // 後端 COMIC 分類獨立計數紀錄 ID（第 3 話）
         relatedPostId: 10, // 對應「小灶故事」第 3 章《油潑辣子》
     },
+    {
+        id: 'ep04',
+        episodeNum: 4,
+        title: '薑燒豬肉',
+        subtitle: '那些自己煮飯、趕終電的日子早就變成妳身體裡的一部分，哪有白走一趟啊',
+        summary: '飄著細雨的晚上七點半，剛從東京高円寺打工度假回來的女孩推開了店門，點了黑板上隱藏限量的員工餐「薑燒豬肉飯」。焦香濃郁的醬汁配上一撮美乃滋高麗菜絲，悄悄喚醒異鄉搶半價便當、趕末班車的酸甜記憶，也在這盞暖黃燈火下找到重新出發的力量。',
+        cover: '/comics/ep04/cover.webp',
+        pages: [
+            '/comics/ep04/page1.webp',
+            '/comics/ep04/page2.webp',
+            '/comics/ep04/page3.webp',
+        ],
+        publishedDate: '2026-12-21',
+        trackingPostId: 38, // 後端 COMIC 分類獨立計數紀錄 ID（第 4 話）
+        relatedPostId: 12, // 對應「小灶故事」第 4 章《薑燒豬肉》
+    },
 ];
 
 /**
