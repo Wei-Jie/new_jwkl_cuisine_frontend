@@ -14,7 +14,7 @@
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" href="./icons/icon.svg" />
 
-  <link rel="stylesheet" href="./styles.css?v=2" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
 </head>
 <body>
   <div class="app-shell">
@@ -83,24 +83,22 @@
         </div>
       </div>
 
-      <!-- Tab 2: 暗房微調 -->
+      <!-- Tab 2: IG 風格 12 項暗房微調 -->
       <div class="panel-body" id="panel-tune">
-        <div class="tune-grid">
-          <label class="slider-row">
-            <span class="slider-head"><span>曝光微調 (EV)</span><strong id="valExposure">0.0</strong></span>
-            <input id="rangeExposure" type="range" min="-100" max="100" value="0" />
-          </label>
-          <label class="slider-row">
-            <span class="slider-head"><span>色溫冷暖</span><strong id="valWarmth">標準</strong></span>
-            <input id="rangeWarmth" type="range" min="-100" max="100" value="0" />
-          </label>
-          <label class="slider-row">
-            <span class="slider-head"><span>鏡頭暗角倍率</span><strong id="valVignette">100%</strong></span>
-            <input id="rangeVignette" type="range" min="0" max="180" value="100" />
-          </label>
-          <div class="tune-footer">
-            <button id="btnResetTune" class="btn-outline" type="button">重設所有微調</button>
+        <div class="tune-tools-strip" id="tuneToolsStrip"></div>
+        <div class="tune-active-box">
+          <div class="tune-active-head">
+            <span class="tune-active-title">
+              <strong id="activeTuneLabel">亮度</strong>
+              <span class="tune-active-hint" id="activeTuneHint">調整畫面整體明暗</span>
+            </span>
+            <span class="tune-active-right">
+              <strong class="tune-num" id="activeTuneVal">0</strong>
+              <button id="btnResetSingleTune" class="btn-mini" type="button">歸零</button>
+              <button id="btnResetTune" class="btn-mini" type="button">全部重設</button>
+            </span>
           </div>
+          <input id="activeTuneRange" type="range" min="-100" max="100" value="0" />
         </div>
       </div>
 

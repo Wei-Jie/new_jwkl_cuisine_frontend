@@ -1,9 +1,9 @@
 // 光影暗房 Pro Service Worker（支援離線快取，iPhone 加入主畫面秒開）
-const CACHE_NAME = 'cinetone-lab-v1.0.1';
+const CACHE_NAME = 'cinetone-lab-v1.0.2';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=2',
+  './styles.css?v=3',
   './manifest.webmanifest',
   './icons/icon.svg',
   './js/filmStyles.js',

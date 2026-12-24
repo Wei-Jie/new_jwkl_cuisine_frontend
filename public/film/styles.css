@@ -351,10 +351,113 @@ button {
   gap: 12px;
 }
 
-.tune-grid {
+.tune-tools-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 10px;
+}
+.tune-tools-strip::-webkit-scrollbar { display: none; }
+
+.tune-tool-btn {
+  flex-shrink: 0;
+  width: 66px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px 6px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  position: relative;
+}
+
+.tune-tool-btn.active {
+  background: rgba(255, 107, 53, 0.18);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.tune-tool-icon {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.tune-tool-name {
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tune-tool-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.tune-tool-btn.modified .tune-tool-dot {
+  background: var(--accent);
+}
+
+.tune-active-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tune-active-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.tune-active-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.tune-active-hint {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.tune-active-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tune-num {
+  min-width: 34px;
+  text-align: right;
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--accent);
+}
+
+.btn-mini {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 7px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.btn-mini:active {
+  color: #fff;
+  border-color: var(--accent);
 }
 
 .slider-row {

@@ -1,8 +1,24 @@
 import { FILM_BRANDS, FILM_STYLES, findFilmStyle, getBrandAccent } from './filmStyles.js';
 import { parseJpegExif } from './exifParser.js';
-import { createDemoSampleCanvas, renderStyledPhoto } from './imageProcessor.js';
+import { createDemoSampleCanvas, DEFAULT_TUNE, renderStyledPhoto } from './imageProcessor.js';
 
 const STORAGE_SIG_KEY = 'cinetone_signature_v1';
+
+/** IG 風格 12 項專業暗房微調清單 */
+const TUNE_TOOLS = [
+  { key: 'brightness', label: '亮度', icon: '☀', min: -100, max: 100, hint: '整體畫面明暗曝光' },
+  { key: 'contrast', label: '對比', icon: '◐', min: -100, max: 100, hint: '拉開或柔化明暗反差' },
+  { key: 'structure', label: '結構', icon: '△', min: 0, max: 100, hint: '強化中頻紋理與立體感' },
+  { key: 'warmth', label: '色溫', icon: '🌡', min: -100, max: 100, hint: '左冷藍 ↔ 右暖橘' },
+  { key: 'tint', label: '色調', icon: '◈', min: -100, max: 100, hint: '左偏綠 ↔ 右粉洋紅' },
+  { key: 'saturation', label: '飽和度', icon: '💧', min: -100, max: 100, hint: '全畫面色彩濃淡' },
+  { key: 'vibrance', label: '自然鮮明', icon: '✦', min: -100, max: 100, hint: '提鮮色彩同時保護膚色' },
+  { key: 'highlights', label: '亮部', icon: '○', min: -100, max: 100, hint: '拉回過曝天空或提亮高光' },
+  { key: 'shadows', label: '陰影', icon: '●', min: -100, max: 100, hint: '提亮逆光暗部或壓深層次' },
+  { key: 'fade', label: '淡化', icon: '☁', min: 0, max: 100, hint: 'IG 招牌復古膠片霧感' },
+  { key: 'sharpen', label: '銳化', icon: '❖', min: 0, max: 100, hint: '清晰邊緣細節線條' },
+  { key: 'vignette', label: '暈影', icon: '◎', min: 0, max: 100, hint: '加重四周光學暗角聚焦' }
+];
 
 const state = {
   sourceImage: null,
@@ -11,9 +27,8 @@ const state = {
   selectedStyleId: 'gr_positive',
   intensity: 1.0,
   grainStrength: 0.12,
-  vignetteScale: 1.0,
-  exposureBias: 0,
-  warmthBias: 0,
+  activeTuneKey: 'brightness',
+  tune: { ...DEFAULT_TUNE },
   frameStyle: 'CLASSIC_WHITE',
   exifMeta: {
     model: 'iPhone / Pixel',
@@ -50,12 +65,12 @@ const els = {
   valIntensity: document.getElementById('valIntensity'),
   rangeGrain: document.getElementById('rangeGrain'),
   valGrain: document.getElementById('valGrain'),
-  rangeExposure: document.getElementById('rangeExposure'),
-  valExposure: document.getElementById('valExposure'),
-  rangeWarmth: document.getElementById('rangeWarmth'),
-  valWarmth: document.getElementById('valWarmth'),
-  rangeVignette: document.getElementById('rangeVignette'),
-  valVignette: document.getElementById('valVignette'),
+  tuneToolsStrip: document.getElementById('tuneToolsStrip'),
+  activeTuneLabel: document.getElementById('activeTuneLabel'),
+  activeTuneHint: document.getElementById('activeTuneHint'),
+  activeTuneVal: document.getElementById('activeTuneVal'),
+  activeTuneRange: document.getElementById('activeTuneRange'),
+  btnResetSingleTune: document.getElementById('btnResetSingleTune'),
   btnResetTune: document.getElementById('btnResetTune'),
   frameChips: document.getElementById('frameChips'),
   exifModel: document.getElementById('exifModel'),
@@ -78,29 +93,27 @@ let renderTimer = null;
 let toastTimer = null;
 
 function init() {
-  // 註冊 PWA Service Worker
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  // 載入初始示範照片（免選圖馬上體驗 26 款底片）
   state.sourceImage = createDemoSampleCanvas();
   syncExifInputs();
   renderBrandStrip();
   renderStyleStrip();
+  renderTuneToolsStrip();
+  syncActiveTuneSlider();
   bindEvents();
   checkIosInstallHint();
   scheduleRender(true);
 }
 
 function bindEvents() {
-  // 選照片 & 直接拍照
   els.btnPickPhoto.addEventListener('click', () => els.fileInputGallery.click());
   els.btnCapturePhoto.addEventListener('click', () => els.fileInputCamera.click());
   els.fileInputGallery.addEventListener('change', (e) => handleFileSelected(e.target.files?.[0]));
   els.fileInputCamera.addEventListener('change', (e) => handleFileSelected(e.target.files?.[0]));
 
-  // 電腦端拖曳圖片進舞台
   els.dropZone.addEventListener('dragover', (e) => {
     e.preventDefault();
     els.dropZone.classList.add('drag-over');
@@ -112,7 +125,7 @@ function bindEvents() {
     handleFileSelected(e.dataTransfer?.files?.[0]);
   });
 
-  // 長按預覽照片對比原圖（支援觸控與滑鼠）
+  // 長按預覽照片對比原圖
   const startCompare = (e) => {
     if (e.cancelable) e.preventDefault();
     state.bypassFilter = true;
@@ -152,34 +165,32 @@ function bindEvents() {
     scheduleRender();
   });
 
-  // 暗房微調滑桿
-  els.rangeExposure.addEventListener('input', (e) => {
-    const val = Number(e.target.value) / 100;
-    state.exposureBias = val;
-    els.valExposure.textContent = val > 0 ? `+${val.toFixed(1)}` : val.toFixed(1);
+  // IG 風格 12 項暗房微調滑桿
+  els.activeTuneRange.addEventListener('input', (e) => {
+    const val = Number(e.target.value);
+    state.tune[state.activeTuneKey] = val;
+    els.activeTuneVal.textContent = formatTuneValue(val);
+    updateTuneToolBadge(state.activeTuneKey);
     scheduleRender();
   });
-  els.rangeWarmth.addEventListener('input', (e) => {
-    const val = Number(e.target.value) / 100;
-    state.warmthBias = val;
-    els.valWarmth.textContent = val === 0 ? '標準' : val > 0 ? `暖 +${Math.round(val * 100)}` : `冷 ${Math.round(val * 100)}`;
-    scheduleRender();
+
+  els.btnResetSingleTune.addEventListener('click', () => {
+    state.tune[state.activeTuneKey] = 0;
+    syncActiveTuneSlider();
+    updateTuneToolBadge(state.activeTuneKey);
+    scheduleRender(true);
   });
-  els.rangeVignette.addEventListener('input', (e) => {
-    state.vignetteScale = Number(e.target.value) / 100;
-    els.valVignette.textContent = `${e.target.value}%`;
-    scheduleRender();
-  });
+
   els.btnResetTune.addEventListener('click', () => {
     const style = findFilmStyle(state.selectedStyleId);
     state.intensity = 1.0;
     state.grainStrength = style.defaultGrain;
-    state.exposureBias = 0;
-    state.warmthBias = 0;
-    state.vignetteScale = 1.0;
-    syncTuningSliders();
+    state.tune = { ...DEFAULT_TUNE };
+    syncFilterSliders();
+    renderTuneToolsStrip();
+    syncActiveTuneSlider();
     scheduleRender(true);
-    showToast('已重設所有暗房微調');
+    showToast('已重設全部 12 項暗房微調');
   });
 
   // 相框選擇
@@ -225,12 +236,53 @@ function bindEvents() {
   });
 }
 
+function renderTuneToolsStrip() {
+  els.tuneToolsStrip.innerHTML = '';
+  TUNE_TOOLS.forEach((tool) => {
+    const isActive = tool.key === state.activeTuneKey;
+    const isModified = (state.tune[tool.key] || 0) !== 0;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.tuneKey = tool.key;
+    btn.className = `tune-tool-btn${isActive ? ' active' : ''}${isModified ? ' modified' : ''}`;
+    btn.innerHTML = `<span class="tune-tool-icon">${tool.icon}</span><span class="tune-tool-name">${tool.label}</span><span class="tune-tool-dot"></span>`;
+    btn.addEventListener('click', () => {
+      state.activeTuneKey = tool.key;
+      renderTuneToolsStrip();
+      syncActiveTuneSlider();
+    });
+    els.tuneToolsStrip.appendChild(btn);
+  });
+}
+
+function updateTuneToolBadge(key) {
+  const btn = els.tuneToolsStrip.querySelector(`[data-tune-key="${key}"]`);
+  if (btn) {
+    btn.classList.toggle('modified', (state.tune[key] || 0) !== 0);
+  }
+}
+
+function syncActiveTuneSlider() {
+  const tool = TUNE_TOOLS.find((t) => t.key === state.activeTuneKey) || TUNE_TOOLS[0];
+  const val = state.tune[tool.key] || 0;
+  els.activeTuneLabel.textContent = tool.label;
+  els.activeTuneHint.textContent = tool.hint;
+  els.activeTuneRange.min = String(tool.min);
+  els.activeTuneRange.max = String(tool.max);
+  els.activeTuneRange.value = String(val);
+  els.activeTuneVal.textContent = formatTuneValue(val);
+}
+
+function formatTuneValue(val) {
+  if (val > 0) return `+${val}`;
+  return String(val);
+}
+
 async function handleFileSelected(file) {
   if (!file || !file.type.startsWith('image/')) return;
   showToast('正在讀取照片與 EXIF…');
 
   try {
-    // 1. 解析原圖 EXIF（支援 JPEG）
     const buf = await file.arrayBuffer();
     const exif = parseJpegExif(buf);
     const hasExif = Boolean(exif.model || exif.aperture || exif.shutter || exif.iso);
@@ -244,7 +296,6 @@ async function handleFileSelected(file) {
     };
     syncExifInputs();
 
-    // 2. 載入圖片本體
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
@@ -318,23 +369,17 @@ function selectStyle(styleId) {
   state.selectedStyleId = style.id;
   state.selectedBrand = style.brand;
   state.grainStrength = style.defaultGrain;
-  syncTuningSliders();
+  syncFilterSliders();
   renderBrandStrip();
   renderStyleStrip();
   scheduleRender(true);
 }
 
-function syncTuningSliders() {
+function syncFilterSliders() {
   els.rangeIntensity.value = Math.round(state.intensity * 100);
   els.valIntensity.textContent = `${els.rangeIntensity.value}%`;
   els.rangeGrain.value = Math.round(state.grainStrength * 100);
   els.valGrain.textContent = `${els.rangeGrain.value}%`;
-  els.rangeExposure.value = Math.round(state.exposureBias * 100);
-  els.valExposure.textContent = state.exposureBias.toFixed(1);
-  els.rangeWarmth.value = Math.round(state.warmthBias * 100);
-  els.valWarmth.textContent = state.warmthBias === 0 ? '標準' : `${els.rangeWarmth.value}`;
-  els.rangeVignette.value = Math.round(state.vignetteScale * 100);
-  els.valVignette.textContent = `${els.rangeVignette.value}%`;
 }
 
 function syncExifInputs() {
@@ -362,13 +407,11 @@ function scheduleRender(immediate = false) {
       style,
       intensity: state.intensity,
       grainStrength: state.grainStrength,
-      vignetteScale: state.vignetteScale,
-      exposureBias: state.exposureBias,
-      warmthBias: state.warmthBias,
+      tune: state.tune,
       frameStyle: state.frameStyle,
       exifMeta: state.exifMeta,
       signature: state.signature,
-      maxDimension: 1200,
+      maxDimension: 1080,
       bypassFilter: state.bypassFilter
     });
   };
@@ -376,7 +419,7 @@ function scheduleRender(immediate = false) {
   if (immediate) {
     run();
   } else {
-    renderTimer = setTimeout(run, 36);
+    renderTimer = setTimeout(run, 32);
   }
 }
 
@@ -387,14 +430,11 @@ async function handleExportPhoto() {
   const style = findFilmStyle(state.selectedStyleId);
   const exportCanvas = document.createElement('canvas');
 
-  // 以高解析度（最高 3600px）完整輸出濾鏡、暗角、銀鹽顆粒與 EXIF 相框
   renderStyledPhoto(state.sourceImage, exportCanvas, {
     style,
     intensity: state.intensity,
     grainStrength: state.grainStrength,
-    vignetteScale: state.vignetteScale,
-    exposureBias: state.exposureBias,
-    warmthBias: state.warmthBias,
+    tune: state.tune,
     frameStyle: state.frameStyle,
     exifMeta: state.exifMeta,
     signature: state.signature,
@@ -421,7 +461,6 @@ async function handleExportPhoto() {
       state.lastExportUrl = URL.createObjectURL(blob);
       els.exportPreviewImg.src = state.lastExportUrl;
 
-      // 依瀏覽器支援度顯示或隱藏原生分享按鈕
       const testFile = new File([blob], state.lastExportFileName, { type: 'image/jpeg' });
       const canShareFiles = Boolean(navigator.canShare && navigator.canShare({ files: [testFile] }));
       els.btnNativeShare.hidden = !canShareFiles;
