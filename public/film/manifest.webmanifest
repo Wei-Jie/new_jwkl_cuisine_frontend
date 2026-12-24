@@ -1,0 +1,18 @@
+{
+  "name": "光影暗房 Pro · CineTone Lab",
+  "short_name": "光影暗房",
+  "description": "26 款 RICOH GR、FUJIFILM、LEICA、KODAK 與電影底片模擬＋EXIF 質感相框，支援 iPhone 與 Android 離線使用。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090A0C",
+  "theme_color": "#090A0C",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

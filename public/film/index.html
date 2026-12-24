@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>光影暗房 Pro · GR / 富士 / 徠卡 / 柯達底片模擬</title>
+
+  <!-- PWA 與 iPhone 加入主畫面設定 -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#090A0C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="光影暗房" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon.svg" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部工具列 -->
+    <header class="topbar">
+      <div class="brand-title">
+        <span class="brand-dot" id="headerBrandDot"></span>
+        <div>
+          <h1>光影暗房 Pro</h1>
+          <p class="subtitle">26 款經典底片模擬 · 本機離線處理</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnPickPhoto" class="btn-ghost" type="button" title="從相簿選擇照片">選照片</button>
+        <button id="btnCapturePhoto" class="btn-ghost" type="button" title="使用手機相機直接拍攝">拍照</button>
+        <button id="btnExportPhoto" class="btn-primary" type="button">儲存 / 分享</button>
+      </div>
+    </header>
+
+    <!-- 隱藏檔案選擇器（相簿選圖 / 直接拍照） -->
+    <input id="fileInputGallery" type="file" accept="image/*" hidden />
+    <input id="fileInputCamera" type="file" accept="image/*" capture="environment" hidden />
+
+    <!-- 中央暗房照片預覽舞台（支援長按比對原圖與拖曳換圖） -->
+    <main class="stage-wrap" id="dropZone">
+      <div class="stage-badges">
+        <span class="badge-style" id="stageStyleBadge">
+          <span class="badge-dot" id="stageBadgeDot"></span>
+          <span id="stageStyleText">GR POSITIVE FILM</span>
+        </span>
+        <span class="badge-hint" id="compareHint">按住照片對比原圖</span>
+      </div>
+
+      <div class="canvas-container" id="canvasContainer">
+        <canvas id="previewCanvas"></canvas>
+      </div>
+
+      <div class="demo-bar" id="demoBar">
+        <span>目前為示範照片 — 點上方「選照片」或「拍照」套用到你的照片</span>
+      </div>
+    </main>
+
+    <!-- 底部專業操控區 -->
+    <section class="control-dock">
+      <!-- 分頁切換 -->
+      <nav class="panel-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="filters" type="button">風格濾鏡 (26)</button>
+        <button class="tab-btn" data-tab="tune" type="button">暗房微調</button>
+        <button class="tab-btn" data-tab="frame" type="button">相框與 EXIF</button>
+      </nav>
+
+      <!-- Tab 1: 風格濾鏡 -->
+      <div class="panel-body active" id="panel-filters">
+        <div class="brand-strip" id="brandStrip"></div>
+        <div class="style-strip" id="styleStrip"></div>
+        <div class="quick-sliders">
+          <label class="slider-row">
+            <span class="slider-head"><span>濾鏡強度</span><strong id="valIntensity">100%</strong></span>
+            <input id="rangeIntensity" type="range" min="0" max="100" value="100" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>銀鹽顆粒</span><strong id="valGrain">12%</strong></span>
+            <input id="rangeGrain" type="range" min="0" max="100" value="12" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Tab 2: 暗房微調 -->
+      <div class="panel-body" id="panel-tune">
+        <div class="tune-grid">
+          <label class="slider-row">
+            <span class="slider-head"><span>曝光微調 (EV)</span><strong id="valExposure">0.0</strong></span>
+            <input id="rangeExposure" type="range" min="-100" max="100" value="0" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>色溫冷暖</span><strong id="valWarmth">標準</strong></span>
+            <input id="rangeWarmth" type="range" min="-100" max="100" value="0" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>鏡頭暗角倍率</span><strong id="valVignette">100%</strong></span>
+            <input id="rangeVignette" type="range" min="0" max="180" value="100" />
+          </label>
+          <div class="tune-footer">
+            <button id="btnResetTune" class="btn-outline" type="button">重設所有微調</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: 相框與 EXIF 編輯 -->
+      <div class="panel-body" id="panel-frame">
+        <div class="frame-chips" id="frameChips">
+          <button class="chip-btn" data-frame="NONE" type="button">無相框</button>
+          <button class="chip-btn active" data-frame="CLASSIC_WHITE" type="button">經典白框</button>
+          <button class="chip-btn" data-frame="DARK_FILM" type="button">暗黑膠片框</button>
+          <button class="chip-btn" data-frame="POLAROID" type="button">拍立得框</button>
+        </div>
+        <div class="exif-grid">
+          <label class="field">
+            <span>機型名稱</span>
+            <input id="exifModel" type="text" placeholder="例：iPhone 16 Pro" />
+          </label>
+          <label class="field">
+            <span>攝影師簽名</span>
+            <input id="exifSignature" type="text" placeholder="例：Photo by Alex" />
+          </label>
+          <label class="field">
+            <span>焦段</span>
+            <input id="exifFocal" type="text" placeholder="24mm" />
+          </label>
+          <label class="field">
+            <span>光圈</span>
+            <input id="exifAperture" type="text" placeholder="f/1.8" />
+          </label>
+          <label class="field">
+            <span>快門</span>
+            <input id="exifShutter" type="text" placeholder="1/125s" />
+          </label>
+          <label class="field">
+            <span>ISO</span>
+            <input id="exifIso" type="text" placeholder="ISO 100" />
+          </label>
+        </div>
+      </div>
+
+      <!-- iOS Safari 加入主畫面引導列（僅在 iPhone/iPad Safari 非 standalone 模式顯示） -->
+      <div class="ios-install-banner" id="iosInstallBanner" hidden>
+        <span>iPhone 小秘訣：點 Safari 下方 <strong>「分享」→「加入主畫面」</strong>，就能像 App 一樣全螢幕離線玩！</span>
+        <button id="btnCloseIosBanner" type="button" aria-label="關閉">✕</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 匯出預覽與 iPhone 長按存相簿備援彈窗 -->
+  <div class="modal-backdrop" id="exportModal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>高畫質成片已準備完成</h2>
+        <button id="btnCloseExportModal" class="btn-icon" type="button">✕</button>
+      </div>
+      <p class="modal-tip">iPhone 可點下方「開啟分享存相簿」，或直接<strong>長按下方圖片 →「儲存到照片」</strong>。</p>
+      <div class="modal-preview-wrap">
+        <img id="exportPreviewImg" alt="匯出照片預覽" />
+      </div>
+      <div class="modal-actions">
+        <button id="btnNativeShare" class="btn-primary" type="button">開啟分享 / 存相簿</button>
+        <button id="btnDownloadFile" class="btn-outline" type="button">直接下載 JPG</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
