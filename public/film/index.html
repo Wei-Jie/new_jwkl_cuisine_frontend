@@ -14,7 +14,7 @@
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" href="./icons/icon.svg" />
 
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body>
   <div class="app-shell">
@@ -47,7 +47,12 @@
           <span class="badge-dot" id="stageBadgeDot"></span>
           <span id="stageStyleText">GR POSITIVE FILM</span>
         </span>
-        <span class="badge-hint" id="compareHint">按住照片對比原圖</span>
+        <div class="stage-right-badges">
+          <button id="viewCountBadge" class="badge-views" type="button" title="查看造訪與修圖統計">
+            <span>👁</span><span id="viewCountText">—</span>
+          </button>
+          <span class="badge-hint" id="compareHint">按住對比原圖</span>
+        </div>
       </div>
 
       <div class="canvas-container" id="canvasContainer">

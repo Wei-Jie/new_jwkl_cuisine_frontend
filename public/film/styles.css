@@ -187,16 +187,24 @@ button {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 6px;
   pointer-events: none;
   z-index: 2;
 }
 
-.badge-style,
-.badge-hint {
+.stage-right-badges {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 9px;
+}
+
+.badge-style,
+.badge-hint,
+.badge-views {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
   border-radius: 6px;
   background: rgba(0, 0, 0, 0.64);
   backdrop-filter: blur(8px);
@@ -205,6 +213,16 @@ button {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-weight: 700;
   color: #fff;
+}
+
+.badge-views {
+  pointer-events: auto;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fde68a;
+}
+
+.badge-views:active {
+  background: rgba(255, 107, 53, 0.35);
 }
 
 .badge-hint {

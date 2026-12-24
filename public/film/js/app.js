@@ -3,6 +3,9 @@ import { parseJpegExif } from './exifParser.js';
 import { createDemoSampleCanvas, DEFAULT_TUNE, renderStyledPhoto } from './imageProcessor.js';
 
 const STORAGE_SIG_KEY = 'cinetone_signature_v1';
+const SESSION_VIEWED_KEY = 'cinetone_session_counted_v1';
+const COUNTER_NAMESPACE = 'jwkl-cuisine-film';
+const COUNTER_BASE = `https://abacus.jasoncameron.dev`;
 
 /** IG 風格 12 項專業暗房微調清單 */
 const TUNE_TOOLS = [
@@ -40,6 +43,8 @@ const state = {
   },
   signature: localStorage.getItem(STORAGE_SIG_KEY) || '',
   bypassFilter: false,
+  visitCount: null,
+  exportCount: null,
   lastExportBlob: null,
   lastExportFileName: '',
   lastExportUrl: null
@@ -53,6 +58,8 @@ const els = {
   headerBrandDot: document.getElementById('headerBrandDot'),
   stageBadgeDot: document.getElementById('stageBadgeDot'),
   stageStyleText: document.getElementById('stageStyleText'),
+  viewCountBadge: document.getElementById('viewCountBadge'),
+  viewCountText: document.getElementById('viewCountText'),
   compareHint: document.getElementById('compareHint'),
   brandStrip: document.getElementById('brandStrip'),
   styleStrip: document.getElementById('styleStrip'),
@@ -105,6 +112,7 @@ function init() {
   syncActiveTuneSlider();
   bindEvents();
   checkIosInstallHint();
+  trackAndLoadVisitStats();
   scheduleRender(true);
 }
 
@@ -234,6 +242,64 @@ function bindEvents() {
     els.iosInstallBanner.hidden = true;
     localStorage.setItem('cinetone_ios_banner_dismissed', '1');
   });
+
+  if (els.viewCountBadge) {
+    els.viewCountBadge.addEventListener('click', () => {
+      const v = state.visitCount !== null ? state.visitCount.toLocaleString() : '載入中';
+      const ex = state.exportCount !== null ? state.exportCount.toLocaleString() : '0';
+      showToast(`光影暗房累計瀏覽 ${v} 次 · 已匯出修圖 ${ex} 張`);
+    });
+  }
+}
+
+/** 記錄本次造訪並同步讀取累計瀏覽數與匯出數（同分頁重整不重複灌水） */
+async function trackAndLoadVisitStats() {
+  try {
+    const alreadyCounted = sessionStorage.getItem(SESSION_VIEWED_KEY) === '1';
+    const visitEndpoint = alreadyCounted
+      ? `${COUNTER_BASE}/get/${COUNTER_NAMESPACE}/visits`
+      : `${COUNTER_BASE}/hit/${COUNTER_NAMESPACE}/visits`;
+
+    const res = await fetch(visitEndpoint, { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      if (typeof data.value === 'number') {
+        state.visitCount = data.value;
+        if (els.viewCountText) {
+          els.viewCountText.textContent = data.value.toLocaleString();
+        }
+        sessionStorage.setItem(SESSION_VIEWED_KEY, '1');
+      }
+    }
+
+    // 同步讀取修圖匯出累計（尚未建立時 404 視為 0）
+    const expRes = await fetch(`${COUNTER_BASE}/get/${COUNTER_NAMESPACE}/exports`, { cache: 'no-store' });
+    if (expRes.ok) {
+      const expData = await expRes.json();
+      if (typeof expData.value === 'number') {
+        state.exportCount = expData.value;
+      }
+    } else {
+      state.exportCount = 0;
+    }
+  } catch {
+    // 離線模式下靜默保留顯示「—」，不影響任何修圖功能
+  }
+}
+
+/** 有人完成高畫質匯出時累加修圖次數 */
+async function recordPhotoExportStat() {
+  try {
+    const res = await fetch(`${COUNTER_BASE}/hit/${COUNTER_NAMESPACE}/exports`, { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      if (typeof data.value === 'number') {
+        state.exportCount = data.value;
+      }
+    }
+  } catch {
+    // 離線時靜默略過
+  }
 }
 
 function renderTuneToolsStrip() {
@@ -465,6 +531,7 @@ async function handleExportPhoto() {
       const canShareFiles = Boolean(navigator.canShare && navigator.canShare({ files: [testFile] }));
       els.btnNativeShare.hidden = !canShareFiles;
 
+      recordPhotoExportStat();
       els.exportModal.hidden = false;
     },
     'image/jpeg',
