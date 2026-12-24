@@ -59,10 +59,17 @@ export default function Header({
         { id: 'menu', label: '📖 精選菜單' },
         { id: 'faq', label: '❓ 常見問題' },
         showCommunity && { id: 'stories', label: '📸 灶下動態' },
+        { id: 'film', label: '🎞️ 光影暗房' },
         { id: 'track', label: '🔍 訂單追蹤' }
     ].filter(Boolean);
 
     const handleNavClick = (sectionId) => {
+        if (sectionId === 'film') {
+            // 導向獨立靜態 PWA 子頁 /film/（光影暗房 Pro）
+            window.location.href = '/film/';
+            return;
+        }
+
         if (sectionId === 'track') {
             onSectionChange('track');
             navigate('/track');
