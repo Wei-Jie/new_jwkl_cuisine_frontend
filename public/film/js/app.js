@@ -221,6 +221,7 @@ function bindEvents() {
 
   els.btnCloseIosBanner.addEventListener('click', () => {
     els.iosInstallBanner.hidden = true;
+    localStorage.setItem('cinetone_ios_banner_dismissed', '1');
   });
 }
 
@@ -468,6 +469,7 @@ function isIosDevice() {
 }
 
 function checkIosInstallHint() {
+  if (localStorage.getItem('cinetone_ios_banner_dismissed') === '1') return;
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
   if (isIosDevice() && !isStandalone) {
     els.iosInstallBanner.hidden = false;
